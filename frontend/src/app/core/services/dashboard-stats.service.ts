@@ -7,6 +7,9 @@ import { KpiCard } from '../models/kpi-card.model';
 })
 export class DashboardStatsService {
 
+    // ==========================================================================
+    // BLOCK 1: KPI Calculation & Vector Icon Assignment
+    // ==========================================================================
     public calculateKpis(workouts: WorkoutResponse[]): KpiCard[] {
         if (!workouts || workouts.length === 0) {
             return this.getEmptyKpis();
@@ -24,12 +27,9 @@ export class DashboardStatsService {
             maxTime = Math.max(...workouts.map(w => new Date(w.date).getTime()));
         }
 
-        // Arrays to hold historical data for our sparklines
         const setsTrend: number[] = [];
         const repsTrend: number[] = [];
 
-        // The API returns workouts sorted date,desc (newest first).
-        // We reverse a copy of the array so our charts read left-to-right (oldest to newest).
         const chronologicalWorkouts = [...workouts].reverse();
 
         chronologicalWorkouts.forEach(workout => {
@@ -43,12 +43,11 @@ export class DashboardStatsService {
             workout.exercises?.forEach(ex => {
                 totalSets += ex.sets;
                 totalReps += (ex.sets * ex.reps);
-                
+
                 workoutSets += ex.sets;
                 workoutReps += (ex.sets * ex.reps);
             });
 
-            // Push this workout's total into our trend arrays
             setsTrend.push(workoutSets);
             repsTrend.push(workoutReps);
         });
@@ -61,21 +60,20 @@ export class DashboardStatsService {
         const weeksSpan = Math.max(1, daysSpan / 7);
         const weeklySets = Math.round(totalSets / weeksSpan);
 
-        // A simple upward trending array for "Total Workouts"
         const workoutCountTrend = chronologicalWorkouts.map((_, index) => index + 1);
 
         return [
             {
-                icon: '📊',
+                icon: 'bar-chart',
                 title: 'Avg Sets / Session',
                 value: `${avgSetsPerSession}`,
-                trend: '--', 
+                trend: '--',
                 isPositive: true,
                 highlighted: true,
                 sparkline: this.generateSparkline(setsTrend)
             },
             {
-                icon: '🏋️',
+                icon: 'barbell',
                 title: 'Total Workouts',
                 value: `${workouts.length}`,
                 trend: '--',
@@ -84,7 +82,7 @@ export class DashboardStatsService {
                 sparkline: this.generateSparkline(workoutCountTrend)
             },
             {
-                icon: '📅',
+                icon: 'planned',
                 title: 'Weekly Sets (Avg)',
                 value: `${weeklySets}`,
                 trend: '--',
@@ -93,7 +91,7 @@ export class DashboardStatsService {
                 sparkline: this.generateSparkline(setsTrend)
             },
             {
-                icon: '📈',
+                icon: 'analytics',
                 title: 'Avg Reps / Session',
                 value: `${avgRepsPerSession.toLocaleString()}`,
                 trend: '--',
@@ -102,55 +100,48 @@ export class DashboardStatsService {
                 sparkline: this.generateSparkline(repsTrend)
             },
             {
-                icon: '🎯',
+                icon: 'target',
                 title: 'Completion Rate',
                 value: `${completionRate}%`,
                 trend: '--',
                 isPositive: true,
                 highlighted: false,
-                // Using setsTrend here just to keep the line active and visually matching
-                sparkline: this.generateSparkline(setsTrend) 
+                sparkline: this.generateSparkline(setsTrend)
             }
         ];
     }
 
-    /**
-     * Translates an array of numeric data into an SVG path string.
-     * Maps X from 2 to 78, and Y from 22 (bottom) to 4 (top).
-     */
+    // ==========================================================================
+    // BLOCK 2: SVG Sparkline Generator & Empty State Fallbacks
+    // ==========================================================================
     private generateSparkline(data: number[]): string {
         if (!data || data.length === 0) return '';
-        if (data.length === 1) return `M 2 13 L 78 13`; // Flat middle line if only 1 data point
+        if (data.length === 1) return `M 2 13 L 78 13`;
 
         const maxVal = Math.max(...data);
         const minVal = Math.min(...data);
         const range = maxVal - minVal;
 
-        // X-axis mapping parameters
         const startX = 2;
         const endX = 78;
         const width = endX - startX;
         const stepX = width / (data.length - 1);
 
-        // Y-axis mapping parameters
-        const minY = 4;  // Highest peak (closest to top)
-        const maxY = 22; // Lowest trough (closest to bottom)
+        const minY = 4;
+        const maxY = 22;
         const height = maxY - minY;
 
         let path = '';
 
         data.forEach((val, index) => {
             const currentX = Math.round(startX + (index * stepX));
-            
-            let currentY = maxY; // Default to bottom if flat
+
+            let currentY = maxY;
             if (range !== 0) {
-                // Determine percentage of max (0.0 to 1.0)
                 const percent = (val - minVal) / range;
-                // Subtract from maxY because SVG Y-axis is inverted
                 currentY = Math.round(maxY - (percent * height));
             }
 
-            // Move for the first point, Line for all subsequent points
             if (index === 0) {
                 path += `M ${currentX} ${currentY}`;
             } else {
@@ -163,11 +154,11 @@ export class DashboardStatsService {
 
     private getEmptyKpis(): KpiCard[] {
         return [
-            { icon: '📊', title: 'Avg Sets / Session', value: '0', trend: '-', isPositive: true, highlighted: true, sparkline: '' },
-            { icon: '🏋️', title: 'Total Workouts', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
-            { icon: '📅', title: 'Weekly Sets (Avg)', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
-            { icon: '📈', title: 'Avg Reps / Session', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
-            { icon: '🎯', title: 'Completion Rate', value: '0%', trend: '-', isPositive: true, highlighted: false, sparkline: '' }
+            { icon: 'bar-chart', title: 'Avg Sets / Session', value: '0', trend: '-', isPositive: true, highlighted: true, sparkline: '' },
+            { icon: 'barbell', title: 'Total Workouts', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
+            { icon: 'planned', title: 'Weekly Sets (Avg)', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
+            { icon: 'analytics', title: 'Avg Reps / Session', value: '0', trend: '-', isPositive: true, highlighted: false, sparkline: '' },
+            { icon: 'target', title: 'Completion Rate', value: '0%', trend: '-', isPositive: true, highlighted: false, sparkline: '' }
         ];
     }
 }

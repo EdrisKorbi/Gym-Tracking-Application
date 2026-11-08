@@ -1,55 +1,87 @@
-/* =========================================
-   GLOBAL THEME VARIABLES
-========================================= */
+/* ==========================================================================
+   BLOCK 1: Light Mode Charte Graphique — Surfaces, Accents & Shadow Physics
+   ========================================================================== */
 :root {
-    color-scheme: light;
-
-    /* LIGHT / AIRY THEME — Identical bg & surface for seamless extrusion */
-    --bg-color: #e6eef6;
-    --surface-color: #e6eef6;
-    --surface-hover: #ecf3fa;
-    --surface-inset: #e2eaf2;
+    /* 1. Core Surfaces & Typography */
+    --bg-color: #e6edf5;
+    --surface-color: #e6edf5;
+    --surface-inset: #e0e8f0;
+    --surface-hover: #ebf1f8;
+    --edge-border: rgba(255, 255, 255, 0.4);
+    --inset-border: rgba(163, 177, 198, 0.2);
 
     --text-main: #1e293b;
     --text-muted: #64748b;
 
-    /* Soft, borderless shadows that blend smoothly into the canvas */
+    --shadow-dark: rgba(163, 177, 198, 0.55);
     --shadow-light: rgba(255, 255, 255, 0.85);
-    --shadow-dark: rgba(163, 177, 198, 0.35);
-    --edge-border: transparent;
-    --inset-border: transparent;
 
-    --accent-color: #4a86e8;
-    --accent-hover: #3a70c4;
-    --error-color: #ef4444;
+    /* 2. Light Mode Brand & Semantic Status Accents */
+    --accent-color: #3b82f6;
+    --accent-hover: #2563eb;
+
+    --status-planned: #3b82f6;     /* Daylight Blue */
+    --status-progress: #d97706;    /* Warm Amber */
+    --status-completed: #059669;   /* Daylight Emerald */
+    --status-skipped: #64748b;     /* Muted Slate */
+    --status-overdue: #dc2626;     /* Crimson Alert */
+
+    /* 3. 3-Tier Depth Physics (Light Mode) */
+    --neu-outset-lg: 6px 6px 14px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light);
+    --neu-outset-sm: 3px 3px 7px rgba(163, 177, 198, 0.5),
+        -3px -3px 7px rgba(255, 255, 255, 0.85);
+    --neu-inset-lg: inset 4px 4px 9px var(--shadow-dark),
+        inset -4px -4px 9px var(--shadow-light);
+    --neu-inset-sm: inset 2px 2px 5px rgba(163, 177, 198, 0.55),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+
+    --neu-border-subtle: 1px solid rgba(255, 255, 255, 0.45);
 }
 
+/* ==========================================================================
+   BLOCK 2: Dark Mode Charte Graphique — Pure Matte Depth & Nocturnal Palette
+   ========================================================================== */
 [data-theme="dark"] {
-    color-scheme: dark;
-
-    /* DARK THEME — Seamless borderless elevation */
-    --bg-color: #181b20;
-    --surface-color: #1c2026;
-    --surface-hover: #232830;
-    --surface-inset: #14171b;
+    /* 1. Identical Background & Surface so boxes never look like glowing patches */
+    --bg-color: #12161f;
+    --surface-color: #12161f;
+    --surface-inset: #0e121a;
+    --surface-hover: #171c28;
+    --edge-border: rgba(255, 255, 255, 0.02);
+    --inset-border: rgba(0, 0, 0, 0.45);
 
     --text-main: #f1f5f9;
-    --text-muted: #8b9bb4;
+    --text-muted: #64748b;
 
-    --shadow-light: rgba(255, 255, 255, 0.025);
-    --shadow-dark: rgba(0, 0, 0, 0.6);
-    --edge-border: transparent;
-    --inset-border: transparent;
+    --shadow-dark: rgba(0, 0, 0, 0.7);
+    --shadow-light: rgba(255, 255, 255, 0.02);
 
-    --accent-color: #5c7cfa;
-    --accent-hover: #4c6be6;
-    --error-color: #ff6b6b;
+    /* 2. Dark Mode Exclusive Colors (Indigo / Cyan / Violet — No Green, No Glow) */
+    --accent-color: #6366f1;       /* Deep Indigo */
+    --accent-hover: #818cf8;
+
+    --status-planned: #818cf8;     /* Soft Periwinkle Indigo */
+    --status-progress: #38bdf8;    /* Crisp Ice Cyan */
+    --status-completed: #a78bfa;   /* Royal Amethyst Violet (Replaces Green) */
+    --status-skipped: #64748b;     /* Muted Slate */
+    --status-overdue: #f43f5e;     /* Muted Rose */
+
+    /* 3. 3-Tier Depth Physics (Dark Mode — Zero Bottom-Right Inner Light Haze) */
+    --neu-outset-lg: 6px 6px 14px var(--shadow-dark),
+        -3px -3px 8px var(--shadow-light);
+    --neu-outset-sm: 3px 3px 7px var(--shadow-dark),
+        -2px -2px 5px var(--shadow-light);
+    --neu-inset-lg: inset 4px 4px 9px var(--shadow-dark);
+    --neu-inset-sm: inset 3px 3px 6px var(--shadow-dark);
+
+    /* Transparent border in Dark Mode removes the artificial white outline around boxes */
+    --neu-border-subtle: 1px solid transparent;
 }
 
-
-/* =========================================
-   BASE STYLES & RESET
-========================================= */
+/* ==========================================================================
+   BLOCK 3: Base Reset & Document Defaults
+   ========================================================================== */
 body {
     margin: 0;
     padding: 0;
@@ -59,10 +91,9 @@ body {
     min-height: 100vh;
 }
 
-/* =========================================
-   NEUMORPHIC UTILITY CLASSES
-========================================= */
-
+/* ==========================================================================
+   BLOCK 4: Core Neumorphic Utility Classes
+   ========================================================================== */
 /* 1. Convex (Raised) */
 .neu-raised {
     background: var(--surface-color);
@@ -74,7 +105,6 @@ body {
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-/* 2. Concave (Pressed/Inset) */
 /* 2. Concave (Pressed/Inset) */
 .neu-inset {
     background: var(--surface-inset);
@@ -94,14 +124,15 @@ body {
 .neu-btn-primary {
     background: var(--accent-color);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
     cursor: pointer;
     box-shadow:
-        5px 5px 12px var(--shadow-dark),
-        -4px -4px 10px var(--shadow-light);
+        4px 4px 10px var(--shadow-dark),
+        -3px -3px 8px var(--shadow-light);
     transition: background-color 0.2s ease, transform 0.15s ease;
 
     &:hover {
@@ -113,9 +144,9 @@ body {
     }
 }
 
-/* =========================================
-   3D NEUMORPHIC ANIMATION ENGINE
-========================================= */
+/* ==========================================================================
+   BLOCK 5: 3D Neumorphic Animation Engine
+   ========================================================================== */
 .neu-extrude {
     animation: surfaceExtrude 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     transform-origin: center center;
@@ -154,27 +185,12 @@ body {
     }
 }
 
-.delay-1 {
-    animation-delay: 0.06s;
-}
+.delay-1 { animation-delay: 0.06s; }
+.delay-2 { animation-delay: 0.12s; }
+.delay-3 { animation-delay: 0.18s; }
+.delay-4 { animation-delay: 0.24s; }
+.delay-5 { animation-delay: 0.30s; }
 
-.delay-2 {
-    animation-delay: 0.12s;
-}
-
-.delay-3 {
-    animation-delay: 0.18s;
-}
-
-.delay-4 {
-    animation-delay: 0.24s;
-}
-
-.delay-5 {
-    animation-delay: 0.30s;
-}
-
-/* Smooth content animation when switching adjacent tabs */
 .tab-view-animate {
     animation: tabSwitchFade 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -191,9 +207,9 @@ body {
     }
 }
 
-/* =========================================
-   ZERO-BLEED BROWSER AUTOFILL OVERRIDE
-========================================= */
+/* ==========================================================================
+   BLOCK 6: Zero-Bleed Browser Autofill Override & View Transitions
+   ========================================================================== */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-internal-autofill-selected,
@@ -202,7 +218,6 @@ input:-internal-autofill-previewed {
     caret-color: var(--text-main) !important;
     border: none !important;
     outline: none !important;
-    /* Outer 2px ring masks Chromium's subpixel border-radius bleed completely */
     -webkit-box-shadow:
         0 0 0 2px var(--surface-color),
         inset 4px 4px 8px var(--shadow-dark),
@@ -222,7 +237,6 @@ input:-webkit-autofill:active {
     caret-color: var(--text-main) !important;
     border: none !important;
     outline: none !important;
-    /* Instant blue focus ring via box-shadow with zero white border flash */
     -webkit-box-shadow:
         0 0 0 2px var(--accent-color),
         inset 4px 4px 8px var(--shadow-dark),
@@ -233,14 +247,78 @@ input:-webkit-autofill:active {
         inset 4px 4px 8px var(--shadow-dark),
         inset -3px -3px 7px var(--shadow-light),
         inset 0 0 0 1000px var(--surface-inset) !important;
-    transition: background-color 600000s 0s, color 600000s 0s !important;
+    transition: background-color 600000s 0s, color 600000s 0.0s !important;
 }
 
-/* =========================================
-   UNIFIED GPU THEME SWITCH TRANSITION
-========================================= */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.35s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   BLOCK 7: Global Sculpted Header Plate & Tactile Control Pills
+   ========================================================================== */
+.neu-header-plate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.15rem 1.5rem;
+    border-radius: 20px;
+    background: var(--surface-color);
+    box-shadow: var(--neu-outset-lg);
+    border: var(--neu-border-subtle);
+    margin-bottom: 1.5rem;
+}
+
+.neu-header-plate .title-block h1 {
+    margin: 0 0 0.2rem 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+}
+
+.neu-header-plate .title-block p {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.neu-control-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: var(--neu-border-subtle);
+    background: var(--surface-color);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: var(--neu-outset-sm);
+    transition: box-shadow 0.2s ease, transform 0.15s ease, color 0.2s ease, background-color 0.2s ease;
+
+    &:hover:not(.active):not(:disabled) {
+        color: var(--text-main);
+        transform: translateY(-1px);
+    }
+
+    &.active,
+    &:active:not(:disabled) {
+        background: var(--surface-inset);
+        color: var(--text-main);
+        box-shadow: var(--neu-inset-sm);
+        border-color: var(--inset-border);
+        transform: translateY(0);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
 }

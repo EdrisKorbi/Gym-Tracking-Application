@@ -1,7 +1,7 @@
 <!-- Dimmed, blurred background overlay -->
 <div class="modal-backdrop cascade-item" (click)="closeModal()">
 
-    <!-- Elevated Neumorphic Card -->
+    <!-- Elevated Neumorphic Card (Softened Edges) -->
     <div class="modal-card" (click)="$event.stopPropagation()">
 
         <header class="admin-header">
@@ -13,31 +13,42 @@
             </div>
             <div class="header-actions">
                 <div class="search-box neu-inset" [class.is-searching]="isPageLoading() && searchQuery()">
-                    <span class="search-icon">🔍</span>
+                    <span class="search-icon">
+                        <app-icon name="search" [size]="15" [strokeWidth]="2.2" />
+                    </span>
                     <input type="text" placeholder="Search name or email..." [value]="searchQuery()"
                         (input)="onSearchInput($any($event.target).value)" aria-label="Search users by name or email" />
                     @if (searchQuery()) {
-                    <button class="clear-search-btn" (click)="clearSearch()" aria-label="Clear search">✕</button>
+                    <button type="button" class="clear-search-btn" (click)="clearSearch()" aria-label="Clear search">
+                        <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+                    </button>
                     }
                 </div>
 
                 <app-neu-button variant="secondary" (clicked)="loadUsers(currentPage())">
-                    ↻ Refresh
+                    <app-icon name="refresh" [size]="14" [strokeWidth]="2.2" />
+                    <span>Refresh</span>
                 </app-neu-button>
-                <button class="close-btn" (click)="closeModal()" aria-label="Close">✕</button>
+                <button type="button" class="close-btn" (click)="closeModal()" aria-label="Close">
+                    <app-icon name="close" [size]="16" [strokeWidth]="2.2" />
+                </button>
             </div>
         </header>
 
         @if (errorMessage()) {
         <div class="error-banner neu-inset">
-            <span class="icon">⚠️</span>
+            <span class="icon">
+                <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+            </span>
             <p>{{ errorMessage() }}</p>
-            <button class="dismiss-btn" (click)="errorMessage.set(null)">✕</button>
+            <button type="button" class="dismiss-btn" (click)="errorMessage.set(null)">
+                <app-icon name="close" [size]="14" [strokeWidth]="2.2" />
+            </button>
         </div>
         }
 
-        <!-- Recessed Well: Pinned Header + Masked Scroll Viewport -->
-        <div class="table-shell neu-inset">
+        <!-- Recessed Well (Harsh border removed, deep soft shadow applied) -->
+        <div class="table-shell">
             @if (isPageLoading() && users().length === 0) {
             <div class="loading-overlay">
                 <div class="spinner"></div>
@@ -45,7 +56,6 @@
             </div>
             }
 
-            <!-- Pinned Column Headers (Never scrolls away) -->
             <div class="table-header-bar">
                 <table class="neu-table">
                     <colgroup>
@@ -69,7 +79,6 @@
                 </table>
             </div>
 
-            <!-- Scrollable Rows with Top/Bottom Ceiling Fade -->
             <div class="table-scroll-viewport" [class.is-refetching]="isPageLoading() && users().length > 0">
                 <table class="neu-table">
                     <colgroup>
@@ -89,12 +98,10 @@
                                     {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
                                 </div>
                                 <div class="name-block">
-                                    <!-- NEW: Hover Reveal for Name -->
                                     <div class="hover-reveal-wrapper full-name">
                                         <span class="visible-text">{{ user.firstName }} {{ user.lastName }}</span>
                                         <span class="hidden-pill">{{ user.firstName }} {{ user.lastName }}</span>
                                     </div>
-
                                     @if (isSelf(user.id)) {
                                     <span class="self-badge">You</span>
                                     }
@@ -102,7 +109,6 @@
                             </td>
 
                             <td class="email-cell">
-                                <!-- NEW: Hover Reveal for Email -->
                                 <div class="hover-reveal-wrapper">
                                     <span class="visible-text">{{ user.email }}</span>
                                     <span class="hidden-pill">{{ user.email }}</span>
@@ -123,15 +129,19 @@
                             </td>
                             <td class="actions-col">
                                 <div class="action-group">
-                                    <button class="neu-action-btn"
+                                    <button type="button" class="neu-action-btn"
                                         [disabled]="isSelf(user.id) || updatingUserId() !== null"
                                         (click)="toggleUserRole(user)">
-                                        {{ user.role === 'ADMIN' ? '↓ Demote' : '↑ Promote' }}
+                                        <app-icon [name]="user.role === 'ADMIN' ? 'arrow-down' : 'arrow-up'" [size]="12"
+                                            [strokeWidth]="2.5" />
+                                        <span>{{ user.role === 'ADMIN' ? 'Demote' : 'Promote' }}</span>
                                     </button>
-                                    <button class="neu-action-btn danger"
+                                    <button type="button" class="neu-action-btn danger"
                                         [disabled]="isSelf(user.id) || updatingUserId() !== null"
                                         (click)="toggleUserStatus(user)">
-                                        {{ user.isActive ? '⊘ Ban' : '✓ Unban' }}
+                                        <app-icon [name]="user.isActive ? 'ban' : 'completed'" [size]="12"
+                                            [strokeWidth]="2.5" />
+                                        <span>{{ user.isActive ? 'Ban' : 'Unban' }}</span>
                                     </button>
                                 </div>
                             </td>

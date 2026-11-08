@@ -11,11 +11,12 @@ import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.com
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs/operators';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, NeuButtonComponent, DatePipe],
+  imports: [CommonModule, NeuButtonComponent, DatePipe, IconComponent],
   templateUrl: './admin-users.component.html',
   styleUrls: ['./admin-users.component.scss']
 })

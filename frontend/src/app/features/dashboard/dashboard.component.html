@@ -1,6 +1,8 @@
 <div class="app-shell">
 
-    <!-- SOLID STICKY MASK -->
+    <!-- ==========================================================================
+         BLOCK 1: Sticky Top Header (Crisp 18px Bell SVG & Connected Actions)
+         ========================================================================== -->
     <div class="sticky-header-mask">
         <header class="top-header neu-raised cascade-item delay-1">
             <div class="header-left">
@@ -18,23 +20,31 @@
 
             <div class="header-right">
                 <div class="search-box neu-inset">
-                    <span class="search-icon">🔍</span>
+                    <span class="search-icon">
+                        <app-icon name="search" [size]="16" [strokeWidth]="2" />
+                    </span>
                     <input type="text" placeholder="Search workouts..." />
                     <kbd class="shortcut">⌘K</kbd>
                 </div>
 
                 <div class="theme-pill neu-inset" [class.dark]="isDarkMode()" title="Switch Theme">
                     <div class="theme-thumb"></div>
-                    <button type="button" class="theme-btn" [class.active]="!isDarkMode()" (click)="setTheme(false)"
-                        aria-label="Light Mode">☀️</button>
-                    <button type="button" class="theme-btn" [class.active]="isDarkMode()" (click)="setTheme(true)"
-                        aria-label="Dark Mode">🌙</button>
+                    <button type="button" class="theme-btn sun-btn" [class.active]="!isDarkMode()"
+                        (click)="setTheme(false)" aria-label="Light Mode">
+                        <app-icon name="sun" [size]="16" [strokeWidth]="2" />
+                    </button>
+                    <button type="button" class="theme-btn moon-btn" [class.active]="isDarkMode()"
+                        (click)="setTheme(true)" aria-label="Dark Mode">
+                        <app-icon name="moon" [size]="16" [strokeWidth]="2" />
+                    </button>
                 </div>
 
-                <app-neu-button variant="icon" [badge]="3" title="Notifications">🔔</app-neu-button>
+                <app-neu-button variant="icon" [badge]="unreadNotificationsCount()" title="Notifications">
+                    <app-icon name="bell" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
 
-                <app-neu-button variant="primary">
-                    <span>+</span>
+                <app-neu-button variant="primary" (clicked)="goToNewWorkout()">
+                    <app-icon name="plus" [size]="16" [strokeWidth]="2.4" />
                     <span>New Workout</span>
                 </app-neu-button>
 
@@ -54,31 +64,50 @@
         </header>
     </div>
 
-    <!-- WORKSPACE BODY -->
+    <!-- ==========================================================================
+         BLOCK 2: Workspace Body & Reactive Left Vertical Dock
+         ========================================================================== -->
     <div class="workspace">
 
-        <!-- LEFT VERTICAL DOCK -->
         <aside class="left-sidebar cascade-item delay-2">
             <nav class="icon-dock neu-raised">
                 <app-neu-button variant="icon" [active]="activeSideIcon() === 'grid'"
-                    (clicked)="activeSideIcon.set('grid')" title="Overview">⊞</app-neu-button>
-                <app-neu-button variant="icon" [badge]="1" [active]="activeSideIcon() === 'workouts'"
-                    (clicked)="activeSideIcon.set('workouts')" title="Workouts">🏋️</app-neu-button>
-                <app-neu-button variant="icon" [badge]="7" [active]="activeSideIcon() === 'programs'"
-                    (clicked)="activeSideIcon.set('programs')" title="Programs">📋</app-neu-button>
+                    (clicked)="onSideDockClick('grid')" title="Overview">
+                    <app-icon name="grid" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
+
+                <app-neu-button variant="icon" [badge]="workoutAttentionBadge()"
+                    [active]="activeSideIcon() === 'workouts'" (clicked)="onSideDockClick('workouts')" title="Workouts">
+                    <app-icon name="barbell" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
+
+                <app-neu-button variant="icon" [badge]="programsBadge()" [active]="activeSideIcon() === 'programs'"
+                    (clicked)="onSideDockClick('programs')" title="Programs">
+                    <app-icon name="programs" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
+
                 <app-neu-button variant="icon" [active]="activeSideIcon() === 'nutrition'"
-                    (clicked)="activeSideIcon.set('nutrition')" title="Nutrition">🥗</app-neu-button>
+                    (clicked)="onSideDockClick('nutrition')" title="Nutrition">
+                    <app-icon name="nutrition" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
+
                 <app-neu-button variant="icon" [active]="activeSideIcon() === 'analytics'"
-                    (clicked)="activeSideIcon.set('analytics')" title="Analytics">📈</app-neu-button>
+                    (clicked)="onSideDockClick('analytics')" title="Analytics">
+                    <app-icon name="analytics" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
+
                 <app-neu-button variant="icon" [active]="activeSideIcon() === 'community'"
-                    (clicked)="activeSideIcon.set('community')" title="Community">👥</app-neu-button>
+                    (clicked)="onSideDockClick('community')" title="Community">
+                    <app-icon name="community" [size]="18" [strokeWidth]="2" />
+                </app-neu-button>
             </nav>
         </aside>
 
-        <!-- MAIN CONTENT -->
+        <!-- ======================================================================
+             BLOCK 3: Main Content & Reports Toolbar
+             ====================================================================== -->
         <main class="main-panel">
 
-            <!-- Subheader & Controls -->
             <section class="reports-toolbar cascade-item delay-2">
                 <div class="toolbar-titles">
                     <p class="eyebrow">Build a report from your own numbers</p>
@@ -87,16 +116,22 @@
 
                 <div class="toolbar-actions">
                     @if (currentUser()?.role === 'ADMIN') {
-                    <app-neu-button variant="secondary" (clicked)="goToAdmin()">🛡️ Admin Portal</app-neu-button>
+                    <app-neu-button variant="secondary" (clicked)="goToAdmin()">
+                        <app-icon name="shield" [size]="16" [strokeWidth]="2" />
+                        <span>Admin Portal</span>
+                    </app-neu-button>
                     }
                     <app-neu-segmented [options]="rangeOptions" [selected]="selectedRange()"
                         (selectedChange)="onRangeChange($event)" />
-                    <app-neu-button variant="primary">↓ Export CSV</app-neu-button>
+                    <app-neu-button variant="primary">
+                        <app-icon name="download" [size]="16" [strokeWidth]="2" />
+                        <span>Export CSV</span>
+                    </app-neu-button>
                 </div>
             </section>
 
-            <!-- DYNAMIC ROUTER OUTLET -->
             <router-outlet></router-outlet>
 
         </main>
     </div>
+</div>

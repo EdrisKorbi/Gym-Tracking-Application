@@ -1,7 +1,7 @@
-// src/app/core/models/kpi-card.model.ts
+import { IconName } from '../../shared/ui/icon/icon.component';
 
 export interface KpiCard {
-    icon: string;
+    icon: IconName;
     title: string;
     value: string;
     trend: string;

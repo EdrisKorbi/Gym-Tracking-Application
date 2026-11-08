@@ -1,1 +1,207 @@
-<p>workouts works!</p>
+<div class="workouts-container">
+
+    <!-- ==========================================================================
+         BLOCK 1: Header Plate Using Shared <app-neu-segmented> & <app-neu-button>
+         ========================================================================== -->
+    <header class="workouts-header neu-raised">
+        <div class="title-block">
+            <h1>Training Log</h1>
+            <p>Track execution, manage schedules, and review history.</p>
+        </div>
+
+        <div class="header-actions">
+            <app-neu-segmented [options]="viewOptions" [selected]="selectedViewLabel()"
+                (selectedChange)="onViewSegmentChange($event)" />
+
+            <div class="dropdown-wrapper">
+                <app-neu-button variant="primary" (clicked)="toggleNewMenu()">
+                    <app-icon name="plus" [size]="16" [strokeWidth]="2.4" />
+                    <span>New Workout</span>
+                </app-neu-button>
+
+                @if (showNewWorkoutMenu()) {
+                <div class="neu-dropdown-menu neu-raised">
+                    <button type="button" class="menu-item" routerLink="/workouts/new"
+                        [queryParams]="{ mode: 'routine' }">
+                        <span class="menu-icon neu-inset"><app-icon name="routine" [size]="18" /></span>
+                        <div class="text">
+                            <strong>From a routine</strong>
+                            <span>Clone from an active program</span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-item" routerLink="/workouts/new"
+                        [queryParams]="{ mode: 'adhoc' }">
+                        <span class="menu-icon neu-inset"><app-icon name="adhoc" [size]="18" /></span>
+                        <div class="text">
+                            <strong>Ad-hoc in active phase</strong>
+                            <span>Linked to current phase</span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-item" routerLink="/workouts/new"
+                        [queryParams]="{ mode: 'offscript' }">
+                        <span class="menu-icon neu-inset"><app-icon name="offscript" [size]="18" /></span>
+                        <div class="text">
+                            <strong>Off-script</strong>
+                            <span>Start a blank session</span>
+                        </div>
+                    </button>
+                </div>
+                }
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         BLOCK 2: Filter Pills (No Glow, Pure Tactile Depth + Nocturnal Palette)
+         ========================================================================== -->
+    <div class="filter-bar">
+        <button type="button" class="filter-pill" [class.active]="statusFilter() === 'ALL'" (click)="setFilter('ALL')">
+            <span class="pill-icon"><app-icon name="all" [size]="16" /></span>
+            <span>All</span>
+        </button>
+
+        <button type="button" class="filter-pill tone-info" [class.active]="statusFilter() === 'PLANNED'"
+            (click)="setFilter('PLANNED')">
+            <span class="pill-icon"><app-icon name="planned" [size]="16" /></span>
+            <span>Planned</span>
+        </button>
+
+        <button type="button" class="filter-pill tone-primary" [class.active]="statusFilter() === 'IN_PROGRESS'"
+            (click)="setFilter('IN_PROGRESS')">
+            <span class="pill-icon"><app-icon name="in-progress" [size]="16" /></span>
+            <span>In progress</span>
+        </button>
+
+        <button type="button" class="filter-pill tone-success" [class.active]="statusFilter() === 'COMPLETED'"
+            (click)="setFilter('COMPLETED')">
+            <span class="pill-icon"><app-icon name="completed" [size]="16" /></span>
+            <span>Completed</span>
+        </button>
+
+        <button type="button" class="filter-pill tone-neutral" [class.active]="statusFilter() === 'SKIPPED'"
+            (click)="setFilter('SKIPPED')">
+            <span class="pill-icon"><app-icon name="skipped" [size]="16" /></span>
+            <span>Skipped</span>
+        </button>
+    </div>
+
+    <!-- ==========================================================================
+         BLOCK 3: Locked Content Shell
+         ========================================================================== -->
+    <div class="content-shell neu-inset" [class.is-refetching]="isRefetching()">
+
+        @if (!hasInitialLoaded()) {
+        <div class="state-stage">
+            <div class="spinner"></div>
+        </div>
+        } @else if (activeView() === 'list') {
+
+        @if (displayedWorkouts().length > 0) {
+        <div class="table-scroll-viewport">
+            <table class="neu-table">
+                <thead>
+                    <tr>
+                        <th class="col-date">Date</th>
+                        <th class="col-name">Session Name</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-link">Link State</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (workout of displayedWorkouts(); track workout.id; let i = $index) {
+                    <tr [style.--row-index]="i">
+                        <td class="date-cell">
+                            <strong>{{ workout.date | date:'MMM d, y' }}</strong>
+                            <span class="time">{{ workout.date | date:'h:mm a' }}</span>
+                        </td>
+                        <td class="name-cell">
+                            {{ workout.name }}
+                        </td>
+                        <td class="status-cell">
+                            <div class="status-badge neu-inset {{ getStatusConfig(workout.status).tone }}">
+                                <span class="badge-icon">
+                                    <app-icon [name]="getStatusConfig(workout.status).icon" [size]="14" />
+                                </span>
+                                <span class="label">{{ getStatusConfig(workout.status).label }}</span>
+                            </div>
+                            @if (isOverdue(workout)) {
+                            <div class="status-badge neu-inset danger">
+                                <span class="badge-icon"><app-icon name="overdue" [size]="13" /></span>
+                                <span class="label">Overdue</span>
+                            </div>
+                            }
+                        </td>
+                        <td class="link-cell">
+                            @if (workout.routineId) {
+                            <span class="link-tag neu-inset">Routine linked</span>
+                            } @else if (workout.phaseId) {
+                            <span class="link-tag neu-inset">Phase ad-hoc</span>
+                            } @else {
+                            <span class="link-tag neu-inset offscript">Off-script</span>
+                            }
+                        </td>
+                        <td class="actions-col">
+                            <div class="action-group">
+                                @if (workout.status === 'PLANNED') {
+                                <button type="button" class="filter-pill action-pill primary"
+                                    [routerLink]="['/workouts', workout.id]">Start</button>
+                                <button type="button" class="filter-pill action-pill">Skip</button>
+                                } @else if (workout.status === 'IN_PROGRESS') {
+                                <button type="button" class="filter-pill action-pill primary"
+                                    [routerLink]="['/workouts', workout.id]">Continue</button>
+                                } @else if (workout.status === 'COMPLETED') {
+                                <button type="button" class="filter-pill action-pill"
+                                    [routerLink]="['/workouts', workout.id]">View</button>
+                                } @else {
+                                <button type="button" class="filter-pill action-pill">Restore</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        } @else {
+        <div class="state-stage">
+            <div class="empty-state-well neu-raised">
+                <div class="empty-icon-orb neu-inset">
+                    <app-icon name="barbell" [size]="28" [strokeWidth]="1.8" />
+                </div>
+                <h3>No workouts found</h3>
+                <p>You don't have any sessions matching the <strong>{{ statusFilter() === 'ALL' ? 'current' :
+                        getStatusConfig($any(statusFilter())).label }}</strong> filter yet.</p>
+            </div>
+        </div>
+        }
+
+        } @else {
+        <div class="state-stage">
+            <div class="empty-state-well neu-raised">
+                <div class="empty-icon-orb neu-inset calendar-orb">
+                    <app-icon name="planned" [size]="28" [strokeWidth]="1.8" />
+                </div>
+                <h3>Scheduled Calendar View</h3>
+                <p>Your planned, active, and completed training blocks will appear on the interactive timeline.</p>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- ==========================================================================
+         BLOCK 4: Pagination Footer
+         ========================================================================== -->
+    <footer class="pagination-footer">
+        <div class="page-info">
+            <span>Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of <strong>{{ totalElements()
+                    }}</strong></span>
+        </div>
+        <div class="page-controls">
+            <button type="button" class="filter-pill page-btn" [disabled]="currentPage() === 0"
+                (click)="goToPage(currentPage() - 1)">← Prev</button>
+            <button type="button" class="filter-pill page-btn" [disabled]="currentPage() >= totalPages() - 1"
+                (click)="goToPage(currentPage() + 1)">Next →</button>
+        </div>
+    </footer>
+</div>

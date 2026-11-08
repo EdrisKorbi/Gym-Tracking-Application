@@ -16,19 +16,15 @@
     padding-top: 1rem;
     padding-bottom: 0;
     background: transparent;
-    /* Never blocks or cuts the left sidebar shadow */
     pointer-events: none;
 
-    /* Smooth 52px scroll-fade backdrop restricted strictly to the main-panel column */
     &::before {
         content: '';
         position: absolute;
         top: 0;
         left: calc(64px + 1rem);
-        /* Stays clear of the 64px left sidebar */
         right: -1rem;
         height: 96px;
-        /* 16px top + 58px header + 22px smooth fade zone */
         background-color: var(--bg-color);
         -webkit-mask-image: linear-gradient(to bottom,
                 #000000 0px,
@@ -124,6 +120,12 @@
     box-sizing: border-box;
     flex-shrink: 0;
 
+    .search-icon {
+        display: inline-flex;
+        align-items: center;
+        color: var(--text-muted);
+    }
+
     input {
         border: none;
         background: transparent;
@@ -147,7 +149,7 @@
     }
 }
 
-/* Horizontal Theme Switcher with Smooth Sliding Thumb */
+/* Horizontal Theme Switcher with SVG Micro-LED Tints */
 .theme-pill {
     position: relative;
     display: grid;
@@ -190,20 +192,30 @@
         outline: none;
         background: transparent;
         cursor: pointer;
-        font-size: 0.85rem;
+        color: var(--text-muted);
         display: flex;
         align-items: center;
         justify-content: center;
-        opacity: 0.55;
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        opacity: 0.6;
+        transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
 
         &:hover:not(.active) {
-            opacity: 0.85;
+            opacity: 0.9;
+            color: var(--text-main);
         }
 
         &.active {
             opacity: 1;
             transform: scale(1.05);
+        }
+
+        &.sun-btn.active {
+            color: var(--status-progress);
+        }
+
+        &.moon-btn.active {
+            color: var(--accent-color);
+            filter: var(--led-glow);
         }
     }
 }
@@ -247,7 +259,6 @@
     grid-template-columns: 64px 1fr;
     gap: 1.5rem;
     align-items: start;
-    /* 24px gap below header so sidebar top shadow and report title are 100% unobstructed */
     margin-top: 1.5rem;
 }
 
@@ -257,7 +268,6 @@
     flex-direction: column;
     align-items: center;
     position: sticky;
-    /* 16px top + 58px header + 24px gap = 98px (6.125rem) */
     top: 6.125rem;
     z-index: 90;
 }
@@ -310,11 +320,9 @@
 /* --- 5-CARD KPI GRID --- */
 .kpi-grid {
     display: grid;
-    /* Exactly 5 equal columns */
     grid-template-columns: repeat(5, minmax(160px, 1fr));
     gap: 1rem;
 
-    /* Lowered breakpoint: Stays as a single row of 5 on most monitors/laptops */
     @media (max-width: 1200px) {
         grid-template-columns: repeat(3, 1fr);
     }
