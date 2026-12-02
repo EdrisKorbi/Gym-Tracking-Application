@@ -1,0 +1,283 @@
+<div class="builder-container">
+
+    <!-- ==========================================================================
+         BLOCK 1: Sculpted Builder Console Header & Live Volume Readout
+         ========================================================================== -->
+    <header class="builder-header neu-raised">
+        <div class="header-top-row">
+            <div class="header-identity">
+                <app-neu-button variant="icon" routerLink="/workouts" title="Back to Training Log">
+                    <app-icon name="arrow-left" [size]="18" [strokeWidth]="2.2" />
+                </app-neu-button>
+
+                <div class="title-block">
+                    <h1>Session Architect</h1>
+                    <p>Configure movement prescriptions, ghost targets, and execution order.</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <app-neu-button variant="secondary" [disabled]="!isFormValid() || isSubmitting()"
+                    (clicked)="submitWorkout('PLANNED')">
+                    <app-icon name="planned" [size]="15" />
+                    <span>Schedule Session</span>
+                </app-neu-button>
+
+                <app-neu-button variant="primary" [loading]="isSubmitting()" [disabled]="!isFormValid()"
+                    (clicked)="submitWorkout('IN_PROGRESS')">
+                    <app-icon name="in-progress" [size]="16" />
+                    <span>Start Session Now</span>
+                </app-neu-button>
+            </div>
+        </div>
+
+        <!-- Recessed Telemetry Summary Bar -->
+        <div class="telemetry-bar neu-inset">
+            <div class="telemetry-item">
+                <span class="label">Creation Mode</span>
+                <strong class="value mode-tag">
+                    @switch (creationMode()) {
+                    @case ('routine') { Routine Blueprint }
+                    @case ('adhoc') { Phase Ad-Hoc }
+                    @case ('offscript') { Off-Script Blank }
+                    }
+                </strong>
+            </div>
+
+            <div class="telemetry-divider"></div>
+
+            <div class="telemetry-item">
+                <span class="label">Movements</span>
+                <strong class="value tabular">{{ exercises().length }}</strong>
+            </div>
+
+            <div class="telemetry-divider"></div>
+
+            <div class="telemetry-item">
+                <span class="label">Total Sets</span>
+                <strong class="value tabular">{{ totalSetsCount() }} sets</strong>
+            </div>
+
+            <div class="telemetry-divider"></div>
+
+            <div class="telemetry-item">
+                <span class="label">Projected Ghost Volume</span>
+                <strong class="value tabular">{{ projectedVolume() | number }} kg</strong>
+            </div>
+        </div>
+    </header>
+
+    @if (errorMessage()) {
+    <div class="error-banner neu-inset">
+        <app-icon name="overdue" [size]="16" />
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="dismiss-btn" (click)="errorMessage.set(null)">
+            <app-icon name="close" [size]="14" />
+        </button>
+    </div>
+    }
+
+    <!-- ==========================================================================
+         BLOCK 2: Session Mode & Identity Deck
+         ========================================================================== -->
+    <div class="config-grid">
+
+        <!-- Left Card: 3-Mode Tactile Selector -->
+        <section class="config-card neu-raised">
+            <div class="card-head">
+                <h2>1. Session Origin</h2>
+                <span>Select how this workout links to your training history</span>
+            </div>
+
+            <div class="mode-selector-stack">
+                <button type="button" class="mode-tile" [class.active]="creationMode() === 'routine'"
+                    (click)="setCreationMode('routine')">
+                    <span class="mode-icon neu-inset">
+                        <app-icon name="routine" [size]="18" />
+                    </span>
+                    <div class="mode-text">
+                        <strong>From a routine</strong>
+                        <span>Load a structured template with preset targets</span>
+                    </div>
+                </button>
+
+                <button type="button" class="mode-tile" [class.active]="creationMode() === 'adhoc'"
+                    (click)="setCreationMode('adhoc')">
+                    <span class="mode-icon neu-inset">
+                        <app-icon name="adhoc" [size]="18" />
+                    </span>
+                    <div class="mode-text">
+                        <strong>Ad-hoc in active phase</strong>
+                        <span>Extra session tracked inside your current block</span>
+                    </div>
+                </button>
+
+                <button type="button" class="mode-tile" [class.active]="creationMode() === 'offscript'"
+                    (click)="setCreationMode('offscript')">
+                    <span class="mode-icon neu-inset">
+                        <app-icon name="offscript" [size]="18" />
+                    </span>
+                    <div class="mode-text">
+                        <strong>Off-script session</strong>
+                        <span>Unlinked freestyle session with custom movements</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Card: Session Parameters & Blueprint Loader -->
+        <section class="config-card neu-raised">
+            <div class="card-head">
+                <h2>2. Session Parameters</h2>
+                <span>Define session title, timestamp, and template source</span>
+            </div>
+
+            <div class="form-fields">
+                <div class="field-group">
+                    <label for="session-name-input">Session Title</label>
+                    <div class="input-well neu-inset">
+                        <input id="session-name-input" type="text" placeholder="e.g., Heavy Lower Body A"
+                            [value]="sessionName()" (input)="sessionName.set($any($event.target).value)" />
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="session-date-input">Scheduled Date & Time</label>
+                    <div class="input-well neu-inset">
+                        <input id="session-date-input" type="datetime-local" [value]="sessionDate()"
+                            (input)="sessionDate.set($any($event.target).value)" />
+                    </div>
+                </div>
+
+                <!-- Dynamic Mode Context Box (Fixed Min-Height Prevents Rebound) -->
+                <div class="mode-context-well neu-inset">
+                    @if (creationMode() === 'routine') {
+                    <span class="context-label">Select Blueprint Preset</span>
+                    <div class="blueprint-pills">
+                        @for (bp of routineBlueprints; track bp.id) {
+                        <button type="button" class="tactile-pill" [class.active]="selectedBlueprintId() === bp.id"
+                            (click)="applyBlueprint(bp)">
+                            <app-icon name="routine" [size]="13" />
+                            <span>{{ bp.name }}</span>
+                        </button>
+                        }
+                    </div>
+                    } @else if (creationMode() === 'adhoc') {
+                    <span class="context-label">Active Block Link</span>
+                    <p class="context-note">
+                        This session will be logged as an <strong>Ad-Hoc Phase Workout</strong> so its volume
+                        contributes to your weekly KPI reports without altering your core routine blueprint.
+                    </p>
+                    } @else {
+                    <span class="context-label">Freestyle Mode</span>
+                    <p class="context-note">
+                        Standalone <strong>Off-Script Session</strong>. Build your movement list from the quick-insert
+                        barbell catalog below or add custom exercises.
+                    </p>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==========================================================================
+         BLOCK 3: Exercise Prescription Matrix & Quick-Insert Barbell Catalog
+         ========================================================================== -->
+    <section class="prescription-card neu-raised">
+        <div class="prescription-header">
+            <div>
+                <h2>3. Movement Prescription Matrix</h2>
+                <p>Target sets, reps, and weights become your Ghost Values during live execution.</p>
+            </div>
+
+            <app-neu-button variant="secondary" (clicked)="addBlankExercise()">
+                <app-icon name="plus" [size]="15" [strokeWidth]="2.4" />
+                <span>Add Custom Row</span>
+            </app-neu-button>
+        </div>
+
+        <!-- Quick-Insert Compound Lift Bar -->
+        <div class="quick-catalog-bar">
+            <span class="catalog-label">Quick Insert:</span>
+            @for (item of quickCatalog; track item.name) {
+            <button type="button" class="tactile-pill" (click)="addQuickExercise(item)">
+                <app-icon name="plus" [size]="12" [strokeWidth]="2.5" />
+                <span>{{ item.name }}</span>
+            </button>
+            }
+        </div>
+
+        <!-- Recessed Exercise Rows Well -->
+        <div class="exercises-well neu-inset">
+            <div class="matrix-columns-head">
+                <span class="col-order">Order</span>
+                <span class="col-name">Movement Name</span>
+                <span class="col-num">Target Sets</span>
+                <span class="col-num">Ghost Reps</span>
+                <span class="col-num">Ghost Weight (kg)</span>
+                <span class="col-actions">Sequence</span>
+            </div>
+
+            <div class="exercise-rows">
+                @for (ex of exercises(); track ex.uid; let i = $index) {
+                <div class="exercise-row">
+                    <!-- Exercise Order Badge -->
+                    <div class="col-order">
+                        <span class="order-badge neu-inset">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+                    </div>
+
+                    <!-- Exercise Name Input -->
+                    <div class="col-name">
+                        <div class="input-well neu-inset">
+                            <input type="text" placeholder="Enter movement name..." [value]="ex.name"
+                                (input)="updateExerciseName(ex.uid, $any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <!-- Sets Input -->
+                    <div class="col-num">
+                        <div class="input-well neu-inset">
+                            <input type="number" min="1" max="20" [value]="ex.sets"
+                                (input)="updateExerciseNumber(ex.uid, 'sets', $any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <!-- Reps Input -->
+                    <div class="col-num">
+                        <div class="input-well neu-inset">
+                            <input type="number" min="1" max="100" [value]="ex.reps"
+                                (input)="updateExerciseNumber(ex.uid, 'reps', $any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <!-- Weight Input -->
+                    <div class="col-num">
+                        <div class="input-well neu-inset">
+                            <input type="number" min="0" step="2.5" [value]="ex.weight"
+                                (input)="updateExerciseNumber(ex.uid, 'weight', $any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <!-- Sequence Up/Down & Delete Controls -->
+                    <div class="col-actions">
+                        <button type="button" class="icon-ctrl-btn" [disabled]="i === 0" (click)="moveExercise(i, -1)"
+                            title="Move up">
+                            <app-icon name="arrow-up" [size]="13" [strokeWidth]="2.4" />
+                        </button>
+
+                        <button type="button" class="icon-ctrl-btn" [disabled]="i === exercises().length - 1"
+                            (click)="moveExercise(i, 1)" title="Move down">
+                            <app-icon name="arrow-down" [size]="13" [strokeWidth]="2.4" />
+                        </button>
+
+                        <button type="button" class="icon-ctrl-btn danger" [disabled]="exercises().length <= 1"
+                            (click)="removeExercise(ex.uid)" title="Remove movement">
+                            <app-icon name="trash" [size]="14" />
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>

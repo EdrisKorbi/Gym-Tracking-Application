@@ -1,0 +1,282 @@
+<div class="execution-container">
+
+    <!-- ==========================================================================
+         BLOCK 1: Sculpted Execution Console Header & Hardware Telemetry Bar
+         ========================================================================== -->
+    <header class="execution-header neu-raised">
+        <div class="header-top-row">
+            <div class="session-identity">
+                <app-neu-button variant="icon" routerLink="/workouts" title="Back to Training Log">
+                    <app-icon name="arrow-left" [size]="18" [strokeWidth]="2.2" />
+                </app-neu-button>
+
+                <div class="title-stack">
+                    <div class="title-line">
+                        <h1>{{ workout()?.name || 'Training Session' }}</h1>
+                        @if (workout(); as w) {
+                        <div class="status-badge neu-inset {{ getStatusConfig(w.status).tone }}">
+                            <span class="badge-icon">
+                                <app-icon [name]="getStatusConfig(w.status).icon" [size]="14" />
+                            </span>
+                            <span>{{ getStatusConfig(w.status).label }}</span>
+                        </div>
+                        }
+                    </div>
+                    <p class="session-meta">
+                        <span>{{ workout()?.date | date:'EEEE, MMM d, y • h:mm a' }}</span>
+                        <span class="dot-sep">•</span>
+                        @if (workout()?.routineId) {
+                        <span>Routine linked</span>
+                        } @else if (workout()?.phaseId) {
+                        <span>Phase ad-hoc</span>
+                        } @else {
+                        <span>Off-script session</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <div class="session-actions">
+                @if (workout()?.status === 'PLANNED') {
+                <app-neu-button variant="primary" (clicked)="startSession()">
+                    <app-icon name="in-progress" [size]="16" />
+                    <span>Start Session</span>
+                </app-neu-button>
+                } @else if (workout()?.status === 'IN_PROGRESS') {
+                <app-neu-button variant="secondary" (clicked)="toggleTimerPause()">
+                    <app-icon [name]="isTimerRunning() ? 'pause' : 'in-progress'" [size]="15" />
+                    <span>{{ isTimerRunning() ? 'Pause' : 'Resume' }}</span>
+                </app-neu-button>
+
+                <app-neu-button variant="primary" [loading]="isSaving()" (clicked)="finishWorkout()">
+                    <app-icon name="completed" [size]="16" [strokeWidth]="2.5" />
+                    <span>Finish Workout</span>
+                </app-neu-button>
+                } @else {
+                <app-neu-button variant="secondary" (clicked)="startSession()">
+                    <app-icon name="refresh" [size]="15" />
+                    <span>Reopen Session</span>
+                </app-neu-button>
+                }
+            </div>
+        </div>
+
+        <!-- Recessed Telemetry Readout Strip -->
+        <div class="telemetry-strip neu-inset">
+            <div class="telemetry-cell">
+                <span class="telemetry-icon"><app-icon name="clock" [size]="16" /></span>
+                <div class="telemetry-data">
+                    <span class="label">Elapsed Time</span>
+                    <strong class="tabular-value">{{ formattedClock() }}</strong>
+                </div>
+            </div>
+
+            <div class="telemetry-divider"></div>
+
+            <div class="telemetry-cell progress-cell">
+                <div class="progress-header">
+                    <span class="label">Set Completion</span>
+                    <strong class="tabular-value">{{ completedSetsCount() }} / {{ totalSetsCount() }} ({{
+                        completionPercentage() }}%)</strong>
+                </div>
+                <div class="progress-track neu-raised">
+                    <div class="progress-fill" [style.width.%]="completionPercentage()"></div>
+                </div>
+            </div>
+
+            <div class="telemetry-divider"></div>
+
+            <div class="telemetry-cell">
+                <span class="telemetry-icon"><app-icon name="barbell" [size]="16" /></span>
+                <div class="telemetry-data">
+                    <span class="label">Logged Volume</span>
+                    <strong class="tabular-value">{{ totalLoggedVolume() | number }} kg</strong>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         BLOCK 2: Exercise Execution Deck & Set Logging Matrix
+         ========================================================================== -->
+    @if (isLoading()) {
+    <div class="execution-stage neu-inset">
+        <div class="stage-center">
+            <div class="spinner"></div>
+            <p>Loading session telemetry...</p>
+        </div>
+    </div>
+    } @else if (errorMessage()) {
+    <div class="execution-stage neu-inset">
+        <div class="stage-center error-well neu-raised">
+            <app-icon name="overdue" [size]="28" />
+            <h3>Unable to load workout</h3>
+            <p>{{ errorMessage() }}</p>
+            <app-neu-button variant="secondary" routerLink="/workouts">Return to Log</app-neu-button>
+        </div>
+    </div>
+    } @else {
+    <div class="exercises-deck">
+        @for (exercise of exerciseBlocks(); track exercise.id; let exIndex = $index) {
+        <section class="exercise-card neu-raised">
+
+            <!-- Exercise Card Header -->
+            <div class="exercise-card-header">
+                <div class="exercise-title-group">
+                    <span class="exercise-index neu-inset">{{ (exIndex + 1) < 10 ? '0' + (exIndex + 1) : (exIndex + 1)
+                            }}</span>
+                            <div>
+                                <h2>{{ exercise.name }}</h2>
+                                <p class="prescription-sub">
+                                    Prescription: <strong>{{ exercise.targetSets }} sets × {{ exercise.targetReps }}
+                                        reps</strong>
+                                    @if (exercise.targetWeight > 0) {
+                                    <span> • Ghost Target: <strong>{{ exercise.targetWeight }} kg</strong></span>
+                                    }
+                                </p>
+                            </div>
+                </div>
+
+                <div class="exercise-header-actions">
+                    <button type="button" class="tactile-pill" (click)="acceptAllGhostSets(exercise.id)"
+                        title="Fill all sets with planned ghost values">
+                        <app-icon name="completed" [size]="14" />
+                        <span>Accept Ghost Sets</span>
+                    </button>
+
+                    <button type="button" class="tactile-pill" (click)="addSetToExercise(exercise.id)">
+                        <app-icon name="plus" [size]="14" />
+                        <span>Add Set</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recessed Set Matrix Well -->
+            <div class="sets-matrix-well neu-inset">
+                <div class="matrix-header">
+                    <span class="col-set">Set</span>
+                    <span class="col-ghost">Ghost Target</span>
+                    <span class="col-input">Weight (kg)</span>
+                    <span class="col-input">Reps</span>
+                    <span class="col-action">Log</span>
+                </div>
+
+                <div class="matrix-rows">
+                    @for (setRow of exercise.sets; track setRow.setNumber; let setIdx = $index) {
+                    <div class="set-row" [class.is-completed]="setRow.completed">
+
+                        <!-- Set Number -->
+                        <div class="col-set">
+                            <span class="set-badge neu-inset">{{ setRow.setNumber }}</span>
+                        </div>
+
+                        <!-- Ghost Target Reference -->
+                        <div class="col-ghost">
+                            <span class="ghost-pill" (click)="toggleSetCompletion(exercise.id, setIdx)"
+                                title="Click to accept ghost target">
+                                {{ setRow.ghostWeight }} kg × {{ setRow.ghostReps }}
+                            </span>
+                        </div>
+
+                        <!-- Weight Input (Ghost Placeholder) -->
+                        <div class="col-input">
+                            <div class="input-well neu-inset">
+                                <input type="number" min="0" step="0.5" [placeholder]="setRow.ghostWeight"
+                                    [value]="setRow.actualWeight !== null ? setRow.actualWeight : ''"
+                                    (input)="onSetWeightInput(exercise.id, setIdx, $any($event.target).value)"
+                                    aria-label="Weight in kilograms" />
+                            </div>
+                        </div>
+
+                        <!-- Reps Input (Ghost Placeholder) -->
+                        <div class="col-input">
+                            <div class="input-well neu-inset">
+                                <input type="number" min="0" step="1" [placeholder]="setRow.ghostReps"
+                                    [value]="setRow.actualReps !== null ? setRow.actualReps : ''"
+                                    (input)="onSetRepsInput(exercise.id, setIdx, $any($event.target).value)"
+                                    aria-label="Repetitions completed" />
+                            </div>
+                        </div>
+
+                        <!-- Tactile Check & Remove Controls -->
+                        <div class="col-action">
+                            <button type="button" class="log-check-btn" [class.checked]="setRow.completed"
+                                (click)="toggleSetCompletion(exercise.id, setIdx)"
+                                [attr.aria-label]="setRow.completed ? 'Uncheck set' : 'Complete set'">
+                                <app-icon name="completed" [size]="16" [strokeWidth]="2.6" />
+                            </button>
+
+                            @if (exercise.sets.length > 1) {
+                            <button type="button" class="remove-set-btn"
+                                (click)="removeSetFromExercise(exercise.id, setIdx)" title="Remove set">
+                                <app-icon name="trash" [size]="14" />
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </section>
+        }
+
+        <!-- ==================================================================
+                 BLOCK 3: Add Exercise Console (For Off-Script / Ad-Hoc Additions)
+                 ================================================================== -->
+        <div class="add-exercise-bar">
+            @if (!showAddExercisePanel()) {
+            <button type="button" class="tactile-pill add-movement-trigger" (click)="showAddExercisePanel.set(true)">
+                <app-icon name="plus" [size]="16" [strokeWidth]="2.4" />
+                <span>Add Movement to Session</span>
+            </button>
+            } @else {
+            <div class="add-exercise-card neu-raised">
+                <h3>Add Movement</h3>
+                <div class="add-form-grid">
+                    <div class="field-group name-field">
+                        <label>Exercise Name</label>
+                        <div class="input-well neu-inset">
+                            <input type="text" placeholder="e.g., Incline Dumbbell Press" [value]="newExerciseName()"
+                                (input)="newExerciseName.set($any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Sets</label>
+                        <div class="input-well neu-inset">
+                            <input type="number" min="1" [value]="newExerciseSets()"
+                                (input)="newExerciseSets.set(+$any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Ghost Reps</label>
+                        <div class="input-well neu-inset">
+                            <input type="number" min="1" [value]="newExerciseReps()"
+                                (input)="newExerciseReps.set(+$any($event.target).value)" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Ghost Weight (kg)</label>
+                        <div class="input-well neu-inset">
+                            <input type="number" min="0" step="2.5" [value]="newExerciseWeight()"
+                                (input)="newExerciseWeight.set(+$any($event.target).value)" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="add-form-actions">
+                    <app-neu-button variant="secondary"
+                        (clicked)="showAddExercisePanel.set(false)">Cancel</app-neu-button>
+                    <app-neu-button variant="primary" (clicked)="submitNewExercise()">
+                        <app-icon name="plus" [size]="15" />
+                        <span>Insert Exercise</span>
+                    </app-neu-button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

@@ -34,6 +34,14 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/workouts/workouts.component').then(m => m.WorkoutsComponent)
             },
             {
+                path: 'workouts/new',
+                loadComponent: () => import('./features/workouts/workout-builder/workout-builder.component').then(m => m.WorkoutBuilderComponent)
+            },
+            {
+                path: 'workouts/:id', // This now safely catches actual UUIDs like "550e8400-e29b-41d4-a716-446655440000"
+                loadComponent: () => import('./features/workouts/workout-execution/workout-execution.component').then(m => m.WorkoutExecutionComponent)
+            },
+            {
                 path: 'admin',
                 loadComponent: () => import('./features/admin/admin-users/admin-users.component').then(m => m.AdminUsersComponent),
                 canActivate: [adminGuard]

@@ -37,7 +37,12 @@ export type IconName =
   | 'close'
   | 'arrow-up'
   | 'arrow-down'
-  | 'ban';
+  | 'ban'
+  // Live Workout Execution Icons
+  | 'arrow-left'
+  | 'clock'
+  | 'pause'
+  | 'trash';
 
 // ==========================================================================
 // BLOCK 2: Component Decorator, Pixel-Locked Host & Vector Switcher
@@ -201,12 +206,25 @@ export type IconName =
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
         }
+        @case ('arrow-left') {
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        }
+        @case ('clock') {
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        }
+        @case ('pause') {
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        }
+        @case ('trash') {
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        }
       }
     </svg>
   `,
-  // ==========================================================================
-  // BLOCK 3: Host Styles & Signal Inputs
-  // ==========================================================================
   styles: [`
     :host {
       display: inline-flex;

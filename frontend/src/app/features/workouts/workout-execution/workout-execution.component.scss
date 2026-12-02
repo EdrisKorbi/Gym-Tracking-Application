@@ -1,0 +1,582 @@
+/* ==========================================================================
+   BLOCK 1: Execution Container & Console Header
+   ========================================================================== */
+:host {
+    display: block;
+    width: 100%;
+}
+
+.execution-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    width: 100%;
+    padding-bottom: 2.5rem;
+    box-sizing: border-box;
+}
+
+.execution-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 22px;
+
+    .header-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .session-identity {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .title-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        .title-line {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+
+            h1 {
+                margin: 0;
+                font-size: 1.45rem;
+                font-weight: 800;
+                color: var(--text-main);
+                letter-spacing: -0.02em;
+            }
+        }
+
+        .session-meta {
+            margin: 0;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+
+            .dot-sep {
+                opacity: 0.5;
+            }
+        }
+    }
+
+    .session-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+
+    .badge-icon {
+        display: inline-flex;
+    }
+
+    &.info .badge-icon {
+        color: var(--status-planned);
+    }
+
+    &.primary .badge-icon {
+        color: var(--status-progress);
+    }
+
+    &.success .badge-icon {
+        color: var(--status-completed);
+    }
+
+    &.neutral .badge-icon {
+        color: var(--status-skipped);
+    }
+}
+
+/* ==========================================================================
+   BLOCK 2: Recessed Telemetry Strip (Tabular-Locked Numbers — Zero Rebound)
+   ========================================================================== */
+.telemetry-strip {
+    display: grid;
+    grid-template-columns: minmax(160px, auto) 1px 1fr 1px minmax(160px, auto);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: 16px;
+
+    @media (max-width: 820px) {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+
+        .telemetry-divider {
+            display: none;
+        }
+    }
+
+    .telemetry-divider {
+        width: 1px;
+        height: 32px;
+        background: var(--inset-border);
+    }
+
+    .telemetry-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        .telemetry-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--surface-color);
+            box-shadow: var(--neu-outset-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .telemetry-data {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .tabular-value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            /* Locks character widths so live ticking seconds never shift the layout */
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .progress-cell {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .tabular-value {
+                font-size: 0.85rem;
+            }
+        }
+
+        .progress-track {
+            height: 10px;
+            border-radius: 999px;
+            padding: 2px;
+            overflow: hidden;
+            background: var(--surface-color);
+
+            .progress-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: var(--accent-color);
+                transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+        }
+    }
+}
+
+/* ==========================================================================
+   BLOCK 3: Exercise Cards & Tactile Header Controls
+   ========================================================================== */
+.exercises-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.exercise-card {
+    padding: 1.35rem 1.5rem;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+
+    .exercise-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .exercise-title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+
+        .exercise-index {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            margin: 0 0 0.2rem 0;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .prescription-sub {
+            margin: 0;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+
+            strong {
+                color: var(--text-main);
+                font-weight: 700;
+            }
+        }
+    }
+
+    .exercise-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+}
+
+.tactile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 34px;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--edge-border);
+    background: var(--surface-color);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--neu-outset-sm);
+    transition: transform 0.15s ease, color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+
+    &:hover {
+        color: var(--text-main);
+        background: var(--surface-hover);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        background: var(--surface-inset);
+        box-shadow: var(--neu-inset-sm);
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   BLOCK 4: Set Logging Matrix & Ghost Value Input Wells
+   ========================================================================== */
+.sets-matrix-well {
+    padding: 0.85rem 1rem;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.matrix-header,
+.set-row {
+    display: grid;
+    grid-template-columns: 64px 1.2fr 1fr 1fr 96px;
+    align-items: center;
+    gap: 0.85rem;
+
+    @media (max-width: 680px) {
+        grid-template-columns: 44px 1fr 1fr 1fr 76px;
+        gap: 0.5rem;
+    }
+}
+
+.matrix-header {
+    padding: 0 0.75rem 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+
+    .col-action {
+        text-align: right;
+    }
+}
+
+.matrix-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.set-row {
+    padding: 0.55rem 0.75rem;
+    border-radius: 14px;
+    background: var(--surface-color);
+    border: 1px solid var(--edge-border);
+    box-shadow: var(--neu-outset-sm);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+
+    /* Completed Set Physics: Depresses into the recessed chassis */
+    &.is-completed {
+        background: var(--surface-inset);
+        border-color: var(--inset-border);
+        box-shadow: var(--neu-inset-sm);
+
+        .set-badge {
+            color: var(--status-completed);
+        }
+    }
+
+    .set-badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ghost-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.28rem 0.65rem;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        background: var(--surface-inset);
+        box-shadow: var(--neu-inset-sm);
+        cursor: pointer;
+        font-variant-numeric: tabular-nums;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: var(--text-main);
+        }
+    }
+}
+
+.input-well {
+    height: 36px;
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+
+    input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+
+        /* Ghost Value Placeholder Styling */
+        &::placeholder {
+            color: var(--text-muted);
+            opacity: 0.45;
+            font-weight: 600;
+        }
+    }
+}
+
+.col-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+}
+
+.log-check-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--edge-border);
+    background: var(--surface-color);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--neu-outset-sm);
+    transition: all 0.18s ease;
+
+    &:hover:not(.checked) {
+        color: var(--text-main);
+        transform: translateY(-1px);
+    }
+
+    /* Checked State: Recessed & tinted with theme-aware --status-completed (Violet in Dark Mode) */
+    &.checked {
+        background: var(--surface-inset);
+        border-color: var(--inset-border);
+        color: var(--status-completed);
+        box-shadow: var(--neu-inset-sm);
+    }
+}
+
+.remove-set-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    opacity: 0.55;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        opacity: 1;
+        color: var(--status-overdue);
+    }
+}
+
+/* ==========================================================================
+   BLOCK 5: Quick-Add Movement Console & Loading Stage
+   ========================================================================== */
+.add-exercise-bar {
+    display: flex;
+    justify-content: center;
+    padding-top: 0.25rem;
+
+    .add-movement-trigger {
+        height: 40px;
+        padding: 0 1.4rem;
+        font-size: 0.82rem;
+        color: var(--accent-color);
+    }
+}
+
+.add-exercise-card {
+    width: 100%;
+    padding: 1.35rem 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .add-form-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 0.85rem;
+
+        @media (max-width: 720px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+
+        label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+    }
+
+    .add-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+}
+
+.execution-stage {
+    min-height: 420px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+
+    .stage-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        text-align: center;
+        color: var(--text-muted);
+
+        &.error-well {
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 360px;
+            color: var(--status-overdue);
+
+            h3 {
+                margin: 0;
+                color: var(--text-main);
+            }
+
+            p {
+                margin: 0;
+                color: var(--text-muted);
+                font-size: 0.84rem;
+            }
+        }
+    }
+}
