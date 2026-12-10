@@ -1,0 +1,1 @@
+CREATE INDEX idx_routine_exercises_routine_id ON routine_exercises(routine_id);

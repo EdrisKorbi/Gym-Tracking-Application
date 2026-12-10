@@ -3,6 +3,7 @@ package com.gymapp.backend.service;
 import com.gymapp.backend.entity.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -11,8 +12,12 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private static final long EXPIRATION_TIME = 86400000;
-    private final String jwtSecret = "MySuperSecretKeyForGymAppThatIsAtLeast32BytesLong!!!";
+    private static final long EXPIRATION_TIME = 15 * 60 * 1000; // 15 min
+
+    // Injected from application.properties (which itself reads the JWT_SECRET env var).
+    // The string after the colon is only a local-dev fallback — never relied on in production.
+    @Value("${app.jwt.secret}")
+    private String jwtSecret;
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes());

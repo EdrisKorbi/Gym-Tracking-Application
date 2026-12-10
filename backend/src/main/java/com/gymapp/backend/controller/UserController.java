@@ -32,7 +32,7 @@ public class UserController {
             @Valid @RequestBody UserRegistrationDTO registrationDTO,
             HttpServletRequest request) {
 
-        if (!rateLimitingService.resolveBucket(request.getRemoteAddr()).tryConsume(1)) {
+        if (!rateLimitingService.resolveBucket(resolveClientIp(request)).tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .body(ApiResponse.error("Too many requests. Please try again in 1 minute."));
         }
@@ -47,7 +47,7 @@ public class UserController {
             @Valid @RequestBody UserLoginDTO loginDTO,
             HttpServletRequest request) {
 
-        if (!rateLimitingService.resolveBucket(request.getRemoteAddr()).tryConsume(1)) {
+        if (!rateLimitingService.resolveBucket(resolveClientIp(request)).tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .body(ApiResponse.error("Too many login attempts. Please try again in 1 minute."));
         }
@@ -104,5 +104,13 @@ public class UserController {
 
         AuthResponseDTO response = authService.refreshToken(requestDTO);
         return ResponseEntity.ok(ApiResponse.success("Token refreshed successfully", response));
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

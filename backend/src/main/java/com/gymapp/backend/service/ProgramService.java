@@ -83,7 +83,7 @@ public class ProgramService {
         Program program = programRepository.findById(programId)
                 .orElseThrow(() -> new ResourceNotFoundException("Program not found"));
 
-        if (!program.getUser().getId().equals(userId)) {
+        if (!program.getUser().getId().equals(userId) && !program.getIsTemplate()) {
             throw new AccessDeniedException("Access denied: You do not own this program");
         }
 
