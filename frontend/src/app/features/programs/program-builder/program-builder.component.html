@@ -1,0 +1,295 @@
+<div class="builder-container">
+
+    <!-- ==========================================================================
+         BLOCK 1: Header / Command Bar
+         ========================================================================== -->
+    <header class="builder-header neu-raised">
+        <div class="title-block">
+            <button type="button" class="back-btn" (click)="goToTemplates()" title="Back to templates">
+                <app-icon name="arrow-left" [size]="16" [strokeWidth]="2.2" />
+            </button>
+            <div>
+                <h1>{{ isEditMode() ? 'Edit Program Blueprint' : 'New Program Blueprint' }}</h1>
+                <p>
+                    Programs → Phases → Routines → Exercises.
+                    @if (isEditMode()) {
+                    <span class="mode-tag">Update mode keeps existing row IDs.</span>
+                    } @else {
+                    <span class="mode-tag">New draft — nothing is saved yet.</span>
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="summary-chips">
+                <span class="chip"><strong>{{ phaseCount() }}</strong> phases</span>
+                <span class="chip"><strong>{{ routineCount() }}</strong> routines</span>
+                <span class="chip"><strong>{{ exerciseCount() }}</strong> exercises</span>
+                <span class="chip"><strong>{{ totalSetCount() }}</strong> sets</span>
+            </div>
+
+            <app-neu-button variant="secondary" (clicked)="goToTemplates()">
+                <app-icon name="programs" [size]="14" [strokeWidth]="2.2" />
+                <span>Catalog</span>
+            </app-neu-button>
+
+            <app-neu-button variant="primary" [disabled]="!isValid() || isSaving()" [loading]="isSaving()"
+                [loadingText]="'Saving…'" (clicked)="saveProgram()">
+                <app-icon name="completed" [size]="14" [strokeWidth]="2.2" />
+                <span>{{ isEditMode() ? 'Save changes' : 'Create program' }}</span>
+            </app-neu-button>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         BLOCK 2: Banners
+         ========================================================================== -->
+    @if (loadError()) {
+    <div class="banner error neu-inset">
+        <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+        <span>{{ loadError() }}</span>
+        <button type="button" class="dismiss" (click)="loadError.set(null)" aria-label="Dismiss error">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
+    @if (saveError()) {
+    <div class="banner error neu-inset">
+        <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+        <span>{{ saveError() }}</span>
+        <button type="button" class="dismiss" (click)="saveError.set(null)" aria-label="Dismiss error">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
+    @if (successMessage()) {
+    <div class="banner success neu-inset">
+        <app-icon name="completed" [size]="16" [strokeWidth]="2.2" />
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="dismiss" (click)="successMessage.set(null)" aria-label="Dismiss message">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
+    @if (isLoading()) {
+    <div class="state-stage">
+        <div class="spinner"></div>
+        <p>Loading blueprint…</p>
+    </div>
+    } @else {
+
+    <div class="builder-body">
+
+        <!-- ======================================================================
+             BLOCK 3: Metadata Panel
+             ====================================================================== -->
+        <section class="meta-panel neu-raised">
+            <div class="field">
+                <label for="program-name">Program name</label>
+                <input id="program-name" class="neu-inset" type="text" placeholder="e.g. Hypertrophy Block A"
+                    [value]="programName()" (input)="onProgramNameInput($any($event.target).value)" />
+            </div>
+
+            <div class="field">
+                <label for="program-description">Description</label>
+                <textarea id="program-description" class="neu-inset" rows="3"
+                    placeholder="Goal, audience, and focus of this program…" [value]="programDescription()"
+                    (input)="onProgramDescriptionInput($any($event.target).value)"></textarea>
+            </div>
+
+            @if (canPublishTemplate()) {
+            <label class="toggle-row">
+                <input type="checkbox" [checked]="isTemplate()"
+                    (change)="onTemplateToggle($any($event.target).checked)" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span class="toggle-copy">
+                    <strong>Publish as master template</strong>
+                    <small>Admins only — appears in the template marketplace.</small>
+                </span>
+            </label>
+            }
+        </section>
+
+        <!-- ======================================================================
+             BLOCK 4: Validation Summary
+             ====================================================================== -->
+        @if (!isValid()) {
+        <section class="validation-panel neu-inset">
+            <header>
+                <app-icon name="overdue" [size]="15" [strokeWidth]="2.2" />
+                <strong>{{ validationErrors().length }} item(s) need attention</strong>
+            </header>
+            <ul>
+                @for (error of validationErrors(); track error) {
+                <li>{{ error }}</li>
+                }
+            </ul>
+        </section>
+        }
+
+        <!-- ======================================================================
+             BLOCK 5: Phase → Routine → Exercise Tree
+             ====================================================================== -->
+        <section class="phase-stack">
+            @for (phase of phases(); track phase.uid; let phaseIndex = $index; let phaseFirst = $first; let
+            phaseLast = $last) {
+            <article class="phase-card neu-raised">
+                <header class="phase-header">
+                    <button type="button" class="collapse-btn" (click)="togglePhase(phase.uid)"
+                        [attr.aria-expanded]="phase.expanded">
+                        <span class="phase-badge">{{ phaseIndex + 1 }}</span>
+                        <app-icon [name]="phase.expanded ? 'arrow-up' : 'arrow-down'" [size]="13"
+                            [strokeWidth]="2.4" />
+                    </button>
+
+                    <input class="phase-name neu-inset" type="text" placeholder="Phase name"
+                        [value]="phase.name" (input)="updatePhaseName(phase.uid, $any($event.target).value)"
+                        aria-label="Phase name" />
+
+                    <div class="phase-tools">
+                        <button type="button" class="tool-btn" [disabled]="phaseFirst"
+                            (click)="movePhase(phase.uid, -1)" title="Move phase up">
+                            <app-icon name="arrow-up" [size]="13" [strokeWidth]="2.4" />
+                        </button>
+                        <button type="button" class="tool-btn" [disabled]="phaseLast"
+                            (click)="movePhase(phase.uid, 1)" title="Move phase down">
+                            <app-icon name="arrow-down" [size]="13" [strokeWidth]="2.4" />
+                        </button>
+                        <button type="button" class="tool-btn danger" (click)="removePhase(phase.uid)"
+                            title="Remove phase">
+                            <app-icon name="trash" [size]="13" [strokeWidth]="2.2" />
+                        </button>
+                    </div>
+                </header>
+
+                @if (phase.expanded) {
+                <div class="phase-body">
+                    @if (phase.routines.length === 0) {
+                    <p class="empty-hint">No routines yet. Add the first training day below.</p>
+                    }
+
+                    @for (routine of phase.routines; track routine.uid; let routineIndex = $index; let
+                    routineFirst = $first; let routineLast = $last) {
+                    <div class="routine-card neu-inset">
+                        <header class="routine-header">
+                            <div class="routine-id">
+                                <span class="routine-index">Day</span>
+                                <input class="day-input neu-raised" type="number" min="1"
+                                    [value]="routine.dayNumber"
+                                    (input)="updateRoutineDay(phase.uid, routine.uid, $any($event.target).value)"
+                                    aria-label="Day number" />
+                            </div>
+
+                            <input class="routine-name" type="text" placeholder="Routine name (e.g. Push)"
+                                [value]="routine.name"
+                                (input)="updateRoutineName(phase.uid, routine.uid, $any($event.target).value)"
+                                aria-label="Routine name" />
+
+                            <div class="routine-tools">
+                                <button type="button" class="tool-btn" [disabled]="routineFirst"
+                                    (click)="moveRoutine(phase.uid, routine.uid, -1)" title="Move routine up">
+                                    <app-icon name="arrow-up" [size]="12" [strokeWidth]="2.4" />
+                                </button>
+                                <button type="button" class="tool-btn" [disabled]="routineLast"
+                                    (click)="moveRoutine(phase.uid, routine.uid, 1)" title="Move routine down">
+                                    <app-icon name="arrow-down" [size]="12" [strokeWidth]="2.4" />
+                                </button>
+                                <button type="button" class="tool-btn danger"
+                                    (click)="removeRoutine(phase.uid, routine.uid)" title="Remove routine">
+                                    <app-icon name="trash" [size]="12" [strokeWidth]="2.2" />
+                                </button>
+                            </div>
+                        </header>
+
+                        <!-- Exercise rows -->
+                        @if (routine.exercises.length > 0) {
+                        <div class="exercise-table">
+                            <div class="exercise-head">
+                                <span>#</span>
+                                <span>Exercise</span>
+                                <span>Sets</span>
+                                <span>Reps</span>
+                                <span></span>
+                            </div>
+
+                            @for (exercise of routine.exercises; track exercise.uid; let exerciseIndex = $index; let
+                            exerciseFirst = $first; let exerciseLast = $last) {
+                            <div class="exercise-row">
+                                <span class="row-order">{{ exerciseIndex + 1 }}</span>
+
+                                <input class="exercise-name" type="text" placeholder="Exercise name"
+                                    list="catalog-names" [value]="exercise.name"
+                                    (input)="updateExerciseName(phase.uid, routine.uid, exercise.uid, $any($event.target).value)"
+                                    (change)="applyCatalogExercise(phase.uid, routine.uid, exercise.uid, $any($event.target).value)"
+                                    aria-label="Exercise name" />
+
+                                <input class="num-input neu-inset" type="number" min="1"
+                                    [value]="exercise.targetSets"
+                                    (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetSets', $any($event.target).value)"
+                                    aria-label="Target sets" />
+
+                                <input class="num-input neu-inset" type="number" min="1"
+                                    [value]="exercise.targetReps"
+                                    (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetReps', $any($event.target).value)"
+                                    aria-label="Target reps" />
+
+                                <div class="row-tools">
+                                    <button type="button" class="tool-btn" [disabled]="exerciseFirst"
+                                        (click)="moveExercise(phase.uid, routine.uid, exercise.uid, -1)"
+                                        title="Move exercise up">
+                                        <app-icon name="arrow-up" [size]="12" [strokeWidth]="2.4" />
+                                    </button>
+                                    <button type="button" class="tool-btn" [disabled]="exerciseLast"
+                                        (click)="moveExercise(phase.uid, routine.uid, exercise.uid, 1)"
+                                        title="Move exercise down">
+                                        <app-icon name="arrow-down" [size]="12" [strokeWidth]="2.4" />
+                                    </button>
+                                    <button type="button" class="tool-btn danger"
+                                        (click)="removeExercise(phase.uid, routine.uid, exercise.uid)"
+                                        title="Remove exercise">
+                                        <app-icon name="trash" [size]="12" [strokeWidth]="2.2" />
+                                    </button>
+                                </div>
+                            </div>
+                            }
+                        </div>
+                        } @else {
+                        <p class="empty-hint">No exercises yet in this routine.</p>
+                        }
+
+                        <button type="button" class="add-inline" (click)="addExercise(phase.uid, routine.uid)">
+                            <app-icon name="plus" [size]="13" [strokeWidth]="2.4" />
+                            <span>Add exercise</span>
+                        </button>
+                    </div>
+                    }
+
+                    <button type="button" class="add-block" (click)="addRoutine(phase.uid)">
+                        <app-icon name="plus" [size]="14" [strokeWidth]="2.4" />
+                        <span>Add routine / training day</span>
+                    </button>
+                </div>
+                }
+            </article>
+            }
+        </section>
+
+        <button type="button" class="add-phase" (click)="addPhase()">
+            <app-icon name="plus" [size]="15" [strokeWidth]="2.4" />
+            <span>Add phase</span>
+        </button>
+
+    </div>
+    }
+
+    <!-- Shared catalog autocomplete source -->
+    <datalist id="catalog-names">
+        @for (name of catalogNames(); track name) {
+        <option [value]="name"></option>
+        }
+    </datalist>
+</div>

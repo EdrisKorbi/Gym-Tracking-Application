@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { Page } from '../models/page.model';
-import { ProgramResponse, WorkoutGenerationRequest } from '../models/program.model';
+import { ProgramResponse, ProgramRequest, WorkoutGenerationRequest } from '../models/program.model';
 
 @Injectable({
     providedIn: 'root'
@@ -31,6 +31,21 @@ export class ProgramService {
     // GET /api/v1/programs/{id}
     getProgramById(id: string): Observable<ApiResponse<ProgramResponse>> {
         return this.http.get<ApiResponse<ProgramResponse>>(`${this.apiUrl}/${id}`);
+    }
+
+    // POST /api/v1/programs
+    createProgram(request: ProgramRequest): Observable<ApiResponse<ProgramResponse>> {
+        return this.http.post<ApiResponse<ProgramResponse>>(this.apiUrl, request);
+    }
+
+    // PUT /api/v1/programs/{id}
+    updateProgram(id: string, request: ProgramRequest): Observable<ApiResponse<ProgramResponse>> {
+        return this.http.put<ApiResponse<ProgramResponse>>(`${this.apiUrl}/${id}`, request);
+    }
+
+    // DELETE /api/v1/programs/{id}
+    deleteProgram(id: string): Observable<ApiResponse<void>> {
+        return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/${id}`);
     }
 
     // POST /api/v1/programs/{id}/clone

@@ -46,6 +46,14 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/programs/program-templates/program-templates.component').then(m => m.ProgramTemplatesComponent)
             },
             {
+                path: 'programs/builder',
+                loadComponent: () => import('./features/programs/program-builder/program-builder.component').then(m => m.ProgramBuilderComponent)
+            },
+            {
+                path: 'programs/builder/:id',
+                loadComponent: () => import('./features/programs/program-builder/program-builder.component').then(m => m.ProgramBuilderComponent)
+            },
+            {
                 path: 'admin',
                 loadComponent: () => import('./features/admin/admin-users/admin-users.component').then(m => m.AdminUsersComponent),
                 canActivate: [adminGuard]

@@ -251,6 +251,10 @@ export class ProgramTemplatesComponent implements OnInit {
             });
     }
 
+    createBlueprint(): void {
+        this.router.navigate(['/programs/builder']);
+    }
+
     goToNextPage(): void {
         if (this.currentPage() < this.totalPages() - 1) {
             this.loadTemplates(this.currentPage() + 1);

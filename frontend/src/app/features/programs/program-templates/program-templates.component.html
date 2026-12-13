@@ -22,6 +22,10 @@
                 </button>
                 }
             </div>
+            <app-neu-button variant="secondary" (clicked)="createBlueprint()">
+                <app-icon name="plus" [size]="14" [strokeWidth]="2.2" />
+                <span>New blueprint</span>
+            </app-neu-button>
             <app-neu-button variant="secondary" (clicked)="loadTemplates(currentPage())">
                 <app-icon name="refresh" [size]="14" [strokeWidth]="2.2" />
                 <span>Refresh</span>

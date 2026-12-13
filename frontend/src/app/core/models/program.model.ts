@@ -47,3 +47,41 @@ export interface WorkoutGenerationRequest {
     startDate: string; // LocalDate -> YYYY-MM-DD
     preferredDays: DayOfWeekName[];
 }
+
+// ==========================================================================
+// Write contracts (create/update). Omit id for new nested nodes so the
+// backend diff/merge engine inserts instead of updating in place.
+// ==========================================================================
+
+// Maps to com.gymapp.backend.dto.RoutineExerciseRequestDTO
+export interface RoutineExerciseRequest {
+    id?: string;
+    name: string;
+    targetSets: number;
+    targetReps: number;
+    exerciseOrder: number;
+}
+
+// Maps to com.gymapp.backend.dto.RoutineRequestDTO
+export interface RoutineRequest {
+    id?: string;
+    name: string;
+    dayNumber: number;
+    routineExercises: RoutineExerciseRequest[];
+}
+
+// Maps to com.gymapp.backend.dto.ProgramPhaseRequestDTO
+export interface ProgramPhaseRequest {
+    id?: string;
+    name: string;
+    phaseOrder: number;
+    routines: RoutineRequest[];
+}
+
+// Maps to com.gymapp.backend.dto.ProgramRequestDTO
+export interface ProgramRequest {
+    name: string;
+    description: string | null;
+    isTemplate: boolean;
+    phases: ProgramPhaseRequest[];
+}
