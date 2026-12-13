@@ -127,12 +127,14 @@ class FullWorkflowIntegrationTest extends AbstractIntegrationTest {
         String programId = programBody.path("data").path("id").asText();
 
         // 6. WORKOUT GENERATION
+        // Keep the start date in the future so the test does not expire over time.
+        String futureStartDate = java.time.LocalDate.now().plusDays(1) + "T00:00:00Z";
         String generateRequestJson = """
                 {
-                    "startDate": "2026-11-01T00:00:00Z",
+                    "startDate": "%s",
                     "preferredDays": ["MONDAY", "WEDNESDAY", "FRIDAY"]
                 }
-                """;
+                """.formatted(futureStartDate);
         HttpResponse<String> generateResponse = sendPost("/api/v1/programs/" + programId + "/generate", generateRequestJson, jwtToken);
         assertTrue(generateResponse.statusCode() == 200 || generateResponse.statusCode() == 201,
                 "Workout generation failed! Backend Response: " + generateResponse.body());
