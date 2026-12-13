@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WorkoutExecutionComponent } from './workout-execution.component';
 
@@ -8,6 +9,7 @@ describe('WorkoutExecution', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WorkoutExecutionComponent],
+      providers: [provideRouter([{ path: '**', children: [] }])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkoutExecutionComponent);

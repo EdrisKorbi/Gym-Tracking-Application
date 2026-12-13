@@ -85,6 +85,16 @@
         </button>
     </div>
 
+    @if (actionError()) {
+    <div class="action-error neu-inset">
+        <app-icon name="overdue" [size]="15" [strokeWidth]="2.2" />
+        <span>{{ actionError() }}</span>
+        <button type="button" class="dismiss" (click)="actionError.set(null)" aria-label="Dismiss error">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
     <!-- ==========================================================================
          BLOCK 3: Locked Content Shell
          ========================================================================== -->
@@ -146,7 +156,8 @@
                                 @if (workout.status === 'PLANNED') {
                                 <button type="button" class="filter-pill action-pill primary"
                                     [routerLink]="['/workouts', workout.id]">Start</button>
-                                <button type="button" class="filter-pill action-pill">Skip</button>
+                                <button type="button" class="filter-pill action-pill"
+                                    [disabled]="updatingWorkoutId() !== null" (click)="skipWorkout(workout)">Skip</button>
                                 } @else if (workout.status === 'IN_PROGRESS') {
                                 <button type="button" class="filter-pill action-pill primary"
                                     [routerLink]="['/workouts', workout.id]">Continue</button>
@@ -154,7 +165,8 @@
                                 <button type="button" class="filter-pill action-pill"
                                     [routerLink]="['/workouts', workout.id]">View</button>
                                 } @else {
-                                <button type="button" class="filter-pill action-pill">Restore</button>
+                                <button type="button" class="filter-pill action-pill"
+                                    [disabled]="updatingWorkoutId() !== null" (click)="restoreWorkout(workout)">Restore</button>
                                 }
                             </div>
                         </td>

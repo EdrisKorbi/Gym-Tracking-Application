@@ -199,7 +199,7 @@
         <!-- Quick-Insert Compound Lift Bar -->
         <div class="quick-catalog-bar">
             <span class="catalog-label">Quick Insert:</span>
-            @for (item of quickCatalog; track item.name) {
+            @for (item of quickCatalog(); track item.name) {
             <button type="button" class="tactile-pill" (click)="addQuickExercise(item)">
                 <app-icon name="plus" [size]="12" [strokeWidth]="2.5" />
                 <span>{{ item.name }}</span>

@@ -36,6 +36,13 @@ progress*.txt
 
 ### JSON test files ###
 *.json
+# Frontend build configuration and dependency lockfiles must be versioned
+!frontend/angular.json
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/tsconfig.app.json
+!frontend/tsconfig.spec.json
 
 # Postman configurations and test data
 /.postman/
