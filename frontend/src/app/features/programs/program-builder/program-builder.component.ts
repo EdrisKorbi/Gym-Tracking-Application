@@ -12,6 +12,7 @@ import {
     ProgramRequest,
     ProgramResponse
 } from '../../../core/models/program.model';
+import { CatalogExercise, MuscleGroup } from '../../../core/models/exercise-catalog.model';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
 
@@ -45,6 +46,28 @@ interface PhaseDraft {
     routines: RoutineDraft[];
 }
 
+// Where the exercise picker is currently anchored. When `exerciseUid` is set
+// the picker replaces that row; otherwise it appends a new exercise.
+interface PickerTarget {
+    phaseUid: string;
+    routineUid: string;
+    exerciseUid?: string;
+}
+
+interface CatalogGroup {
+    group: MuscleGroup;
+    items: readonly CatalogExercise[];
+}
+
+const MUSCLE_GROUP_ORDER: readonly MuscleGroup[] = [
+    'Chest',
+    'Back',
+    'Shoulders',
+    'Legs',
+    'Arms',
+    'Core'
+];
+
 @Component({
     selector: 'app-program-builder',
     standalone: true,
@@ -76,13 +99,36 @@ export class ProgramBuilderComponent implements OnInit {
     saveError = signal<string | null>(null);
     successMessage = signal<string | null>(null);
 
+    // --- Exercise picker state ---
+    pickerTarget = signal<PickerTarget | null>(null);
+    pickerQuery = signal<string>('');
+
     // --- Derived state ---
     readonly isEditMode = computed(() => this.programId() !== null);
     readonly canPublishTemplate = computed(() => this.authService.currentUser()?.role === 'ADMIN');
 
-    readonly catalogNames = computed(() =>
-        this.catalogService.exercises().map(exercise => exercise.name)
-    );
+    // A handful of common movements for one-click insertion.
+    readonly quickPicks = computed(() => this.catalogService.exercises().slice(0, 7));
+
+    // Catalog filtered by the picker search, grouped by muscle group.
+    readonly pickerGroups = computed<CatalogGroup[]>(() => {
+        const query = this.pickerQuery().trim().toLowerCase();
+        const matches = this.catalogService.exercises().filter(item => {
+            if (!query) return true;
+            return (
+                item.name.toLowerCase().includes(query) ||
+                item.muscleGroup.toLowerCase().includes(query) ||
+                item.equipment.toLowerCase().includes(query)
+            );
+        });
+
+        return MUSCLE_GROUP_ORDER
+            .map(group => ({
+                group,
+                items: matches.filter(item => item.muscleGroup === group)
+            }))
+            .filter(entry => entry.items.length > 0);
+    });
 
     readonly phaseCount = computed(() => this.phases().length);
     readonly routineCount = computed(() =>
@@ -124,11 +170,11 @@ export class ProgramBuilderComponent implements OnInit {
                 errors.push(`${phaseLabel}: name is required.`);
             }
             if (phase.routines.length === 0) {
-                errors.push(`${phaseLabel}: add at least one routine.`);
+                errors.push(`${phaseLabel}: add at least one day.`);
             }
 
             phase.routines.forEach((routine, routineIndex) => {
-                const routineLabel = `${phaseLabel} · Routine ${routineIndex + 1}`;
+                const routineLabel = `${phaseLabel} · Day ${routineIndex + 1}`;
                 if (!routine.name.trim()) {
                     errors.push(`${routineLabel}: name is required.`);
                 }
@@ -145,10 +191,10 @@ export class ProgramBuilderComponent implements OnInit {
                         errors.push(`${exerciseLabel}: name is required.`);
                     }
                     if (exercise.targetSets < 1) {
-                        errors.push(`${exerciseLabel}: target sets must be at least 1.`);
+                        errors.push(`${exerciseLabel}: sets must be at least 1.`);
                     }
                     if (exercise.targetReps < 1) {
-                        errors.push(`${exerciseLabel}: target reps must be at least 1.`);
+                        errors.push(`${exerciseLabel}: reps must be at least 1.`);
                     }
                 });
             });
@@ -245,6 +291,7 @@ export class ProgramBuilderComponent implements OnInit {
         this.loadError.set(null);
         this.saveError.set(null);
         this.successMessage.set(null);
+        this.closePicker();
     }
 
     private createDefaultPhases(): PhaseDraft[] {
@@ -287,15 +334,17 @@ export class ProgramBuilderComponent implements OnInit {
     }
 
     addPhase(): void {
+        const phaseUid = this.newUid();
+        const routineUid = this.newUid();
         this.phases.update(phases => [
             ...phases,
             {
-                uid: this.newUid(),
+                uid: phaseUid,
                 name: `Phase ${phases.length + 1}`,
                 expanded: true,
                 routines: [
                     {
-                        uid: this.newUid(),
+                        uid: routineUid,
                         name: 'Day 1',
                         dayNumber: 1,
                         exercises: []
@@ -303,6 +352,7 @@ export class ProgramBuilderComponent implements OnInit {
                 ]
             }
         ]);
+        this.focusNode(phaseUid);
     }
 
     removePhase(uid: string): void {
@@ -320,19 +370,21 @@ export class ProgramBuilderComponent implements OnInit {
     }
 
     // ==========================================================================
-    // BLOCK 4: Routine Mutations
+    // BLOCK 4: Routine ("Day") Mutations
     // ==========================================================================
     addRoutine(phaseUid: string): void {
+        const routineUid = this.newUid();
         this.phases.update(phases =>
             phases.map(phase => {
                 if (phase.uid !== phaseUid) return phase;
                 const dayNumber = phase.routines.length + 1;
                 return {
                     ...phase,
+                    expanded: true,
                     routines: [
                         ...phase.routines,
                         {
-                            uid: this.newUid(),
+                            uid: routineUid,
                             name: `Day ${dayNumber}`,
                             dayNumber,
                             exercises: []
@@ -341,6 +393,7 @@ export class ProgramBuilderComponent implements OnInit {
                 };
             })
         );
+        this.focusNode(routineUid);
     }
 
     removeRoutine(phaseUid: string, routineUid: string): void {
@@ -373,22 +426,64 @@ export class ProgramBuilderComponent implements OnInit {
         this.updateRoutine(phaseUid, routineUid, routine => ({ ...routine, dayNumber }));
     }
 
+    routineSets(routine: RoutineDraft): number {
+        return routine.exercises.reduce((sum, exercise) => sum + exercise.targetSets, 0);
+    }
+
     // ==========================================================================
     // BLOCK 5: Exercise Mutations
     // ==========================================================================
     addExercise(phaseUid: string, routineUid: string): void {
+        const exerciseUid = this.newUid();
         this.updateRoutine(phaseUid, routineUid, routine => ({
             ...routine,
             exercises: [
                 ...routine.exercises,
                 {
-                    uid: this.newUid(),
+                    uid: exerciseUid,
                     name: '',
                     targetSets: 3,
                     targetReps: 10
                 }
             ]
         }));
+        this.focusNode(exerciseUid);
+    }
+
+    addQuickExercise(phaseUid: string, routineUid: string, item: CatalogExercise): void {
+        const exerciseUid = this.newUid();
+        this.updateRoutine(phaseUid, routineUid, routine => ({
+            ...routine,
+            exercises: [
+                ...routine.exercises,
+                {
+                    uid: exerciseUid,
+                    name: item.name,
+                    targetSets: item.defaultSets,
+                    targetReps: item.defaultReps
+                }
+            ]
+        }));
+        this.focusNode(exerciseUid);
+    }
+
+    duplicateExercise(phaseUid: string, routineUid: string, exerciseUid: string): void {
+        const copyUid = this.newUid();
+        this.updateRoutine(phaseUid, routineUid, routine => {
+            const index = routine.exercises.findIndex(exercise => exercise.uid === exerciseUid);
+            if (index < 0) return routine;
+            const source = routine.exercises[index];
+            const copy: ExerciseDraft = {
+                uid: copyUid,
+                name: source.name,
+                targetSets: source.targetSets,
+                targetReps: source.targetReps
+            };
+            const exercises = [...routine.exercises];
+            exercises.splice(index + 1, 0, copy);
+            return { ...routine, exercises };
+        });
+        this.focusNode(copyUid);
     }
 
     removeExercise(phaseUid: string, routineUid: string, exerciseUid: string): void {
@@ -421,18 +516,77 @@ export class ProgramBuilderComponent implements OnInit {
         this.updateExercise(phaseUid, routineUid, exerciseUid, exercise => ({ ...exercise, [field]: value }));
     }
 
-    applyCatalogExercise(phaseUid: string, routineUid: string, exerciseUid: string, name: string): void {
-        const catalogItem = this.catalogService.exercises().find(item => item.name === name);
+    adjustExercise(
+        phaseUid: string,
+        routineUid: string,
+        exerciseUid: string,
+        field: 'targetSets' | 'targetReps',
+        delta: number
+    ): void {
         this.updateExercise(phaseUid, routineUid, exerciseUid, exercise => ({
             ...exercise,
-            name,
-            targetSets: catalogItem?.defaultSets ?? exercise.targetSets,
-            targetReps: catalogItem?.defaultReps ?? exercise.targetReps
+            [field]: Math.max(1, exercise[field] + delta)
         }));
     }
 
     // ==========================================================================
-    // BLOCK 6: Payload, Validation & Persistence
+    // BLOCK 6: Exercise Picker
+    // ==========================================================================
+    openPickerForNew(phaseUid: string, routineUid: string): void {
+        this.pickerTarget.set({ phaseUid, routineUid });
+        this.pickerQuery.set('');
+    }
+
+    openPickerForExercise(phaseUid: string, routineUid: string, exerciseUid: string): void {
+        this.pickerTarget.set({ phaseUid, routineUid, exerciseUid });
+        this.pickerQuery.set('');
+    }
+
+    closePicker(): void {
+        this.pickerTarget.set(null);
+        this.pickerQuery.set('');
+    }
+
+    pickerOpenFor(phaseUid: string, routineUid: string): boolean {
+        const target = this.pickerTarget();
+        return !!target && target.phaseUid === phaseUid && target.routineUid === routineUid;
+    }
+
+    pickerIsReplace(): boolean {
+        return !!this.pickerTarget()?.exerciseUid;
+    }
+
+    onPickerQueryInput(value: string): void {
+        this.pickerQuery.set(value);
+    }
+
+    chooseCatalogExercise(item: CatalogExercise): void {
+        const target = this.pickerTarget();
+        if (!target) return;
+
+        if (target.exerciseUid) {
+            this.updateExercise(target.phaseUid, target.routineUid, target.exerciseUid, exercise => ({
+                ...exercise,
+                name: item.name,
+                targetSets: item.defaultSets,
+                targetReps: item.defaultReps
+            }));
+        } else {
+            this.addQuickExercise(target.phaseUid, target.routineUid, item);
+        }
+
+        this.closePicker();
+    }
+
+    addCustomFromPicker(): void {
+        const target = this.pickerTarget();
+        if (!target) return;
+        this.closePicker();
+        this.addExercise(target.phaseUid, target.routineUid);
+    }
+
+    // ==========================================================================
+    // BLOCK 7: Payload, Validation & Persistence
     // ==========================================================================
     private buildPayload(): ProgramRequest {
         return {
@@ -498,7 +652,7 @@ export class ProgramBuilderComponent implements OnInit {
     }
 
     // ==========================================================================
-    // BLOCK 7: Immutable Helpers
+    // BLOCK 8: Immutable Helpers
     // ==========================================================================
     private updateRoutine(
         phaseUid: string,
@@ -542,6 +696,17 @@ export class ProgramBuilderComponent implements OnInit {
         const [moved] = copy.splice(index, 1);
         copy.splice(target, 0, moved);
         return copy;
+    }
+
+    // Scroll a freshly added node into view and focus its first input.
+    private focusNode(uid: string): void {
+        if (typeof document === 'undefined') return;
+        setTimeout(() => {
+            const el = document.querySelector<HTMLElement>(`[data-focus-uid="${uid}"]`);
+            if (!el) return;
+            el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+            el.focus?.();
+        }, 0);
     }
 
     private newUid(): string {
