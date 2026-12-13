@@ -1,0 +1,222 @@
+<div class="templates-container">
+
+    <!-- ==========================================================================
+         BLOCK 1: Header & Search
+         ========================================================================== -->
+    <header class="templates-header neu-raised">
+        <div class="title-block">
+            <h1>Master Templates</h1>
+            <p>Clone a coach-built blueprint, then schedule it on your calendar.</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="search-box neu-inset">
+                <span class="search-icon">
+                    <app-icon name="search" [size]="15" [strokeWidth]="2.2" />
+                </span>
+                <input type="text" placeholder="Filter this page..." [value]="searchQuery()"
+                    (input)="onSearchInput($any($event.target).value)" aria-label="Filter templates" />
+                @if (searchQuery()) {
+                <button type="button" class="clear-search-btn" (click)="clearSearch()" aria-label="Clear filter">
+                    <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+                </button>
+                }
+            </div>
+            <app-neu-button variant="secondary" (clicked)="createBlueprint()">
+                <app-icon name="plus" [size]="14" [strokeWidth]="2.2" />
+                <span>New blueprint</span>
+            </app-neu-button>
+            <app-neu-button variant="secondary" (clicked)="loadTemplates(currentPage())">
+                <app-icon name="refresh" [size]="14" [strokeWidth]="2.2" />
+                <span>Refresh</span>
+            </app-neu-button>
+        </div>
+    </header>
+
+    @if (errorMessage()) {
+    <div class="banner error neu-inset">
+        <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="dismiss" (click)="errorMessage.set(null)" aria-label="Dismiss error">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
+    @if (successMessage()) {
+    <div class="banner success neu-inset">
+        <app-icon name="completed" [size]="16" [strokeWidth]="2.2" />
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="dismiss" (click)="successMessage.set(null)" aria-label="Dismiss message">
+            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
+        </button>
+    </div>
+    }
+
+    <!-- ==========================================================================
+         BLOCK 2: Template Grid
+         ========================================================================== -->
+    <div class="catalog-shell">
+        @if (isLoading() && templates().length === 0) {
+        <div class="state-stage">
+            <div class="spinner"></div>
+            <p>Loading master templates…</p>
+        </div>
+        } @else if (filteredTemplates().length === 0) {
+        <div class="state-stage empty">
+            <div class="empty-icon-orb neu-inset">
+                <app-icon name="programs" [size]="28" [strokeWidth]="1.8" />
+            </div>
+            <h3>{{ searchQuery() ? 'No match on this page' : 'No templates published yet' }}</h3>
+            <p>
+                {{ searchQuery()
+                    ? 'Clear the filter or browse another page.'
+                    : 'Ask an administrator to publish a master program template.' }}
+            </p>
+        </div>
+        } @else {
+        <div class="template-grid" [class.is-busy]="cloningTemplateId() !== null">
+            @for (template of filteredTemplates(); track template.id; let i = $index) {
+            <article class="template-card neu-raised" [style.--card-index]="i">
+                <div class="card-head">
+                    <div class="card-glyph neu-inset">
+                        <app-icon name="programs" [size]="20" [strokeWidth]="1.9" />
+                    </div>
+                    <div class="card-titles">
+                        <h2>{{ template.name }}</h2>
+                        <p>{{ template.description || 'No description provided.' }}</p>
+                    </div>
+                </div>
+
+                <div class="stat-strip">
+                    <div class="stat-chip neu-inset">
+                        <strong>{{ phaseCount(template) }}</strong>
+                        <span>Phases</span>
+                    </div>
+                    <div class="stat-chip neu-inset">
+                        <strong>{{ routineCount(template) }}</strong>
+                        <span>Routines</span>
+                    </div>
+                    <div class="stat-chip neu-inset">
+                        <strong>{{ exerciseCount(template) }}</strong>
+                        <span>Exercises</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button type="button" class="ghost-btn" (click)="toggleDetails(template)">
+                        <app-icon [name]="expandedTemplateId() === template.id ? 'arrow-up' : 'arrow-down'"
+                            [size]="13" [strokeWidth]="2.4" />
+                        <span>{{ expandedTemplateId() === template.id ? 'Hide plan' : 'Preview plan' }}</span>
+                    </button>
+
+                    <app-neu-button variant="primary" [disabled]="cloningTemplateId() !== null"
+                        [loading]="cloningTemplateId() === template.id" (clicked)="useTemplate(template)">
+                        <app-icon name="download" [size]="14" [strokeWidth]="2.2" />
+                        <span>Clone</span>
+                    </app-neu-button>
+                </div>
+
+                @if (expandedTemplateId() === template.id) {
+                <div class="plan-preview neu-inset">
+                    @for (phase of template.phases; track phase.id) {
+                    <div class="phase-row">
+                        <div class="phase-head">
+                            <span class="phase-index">{{ phase.phaseOrder }}</span>
+                            <strong>{{ phase.name }}</strong>
+                            <span class="phase-count">{{ phase.routines?.length || 0 }} routines</span>
+                        </div>
+                        @for (routine of sortedRoutines(phase.routines); track routine.id) {
+                        <div class="routine-row">
+                            <span class="routine-day">Day {{ routine.dayNumber }}</span>
+                            <div class="routine-body">
+                                <span class="routine-name">{{ routine.name }}</span>
+                                <span class="routine-exercises">
+                                    @for (exercise of routine.routineExercises; track exercise.id; let last = $last) {
+                                    {{ exercise.name }} · {{ exercise.targetSets }}×{{ exercise.targetReps }}{{ last ? '' : ', ' }}
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+            </article>
+            }
+        </div>
+        }
+    </div>
+
+    <!-- ==========================================================================
+         BLOCK 3: Pagination
+         ========================================================================== -->
+    <footer class="pagination-footer">
+        <div class="page-info">
+            <span>
+                Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of
+                <strong>{{ totalElements() }}</strong> templates
+            </span>
+            <span class="divider">•</span>
+            <span>Page {{ currentPage() + 1 }} of {{ totalPages() || 1 }}</span>
+        </div>
+        <div class="page-controls">
+            <app-neu-button variant="secondary" [disabled]="currentPage() === 0 || isLoading()"
+                (clicked)="goToPreviousPage()">← Prev</app-neu-button>
+            <app-neu-button variant="secondary" [disabled]="currentPage() >= totalPages() - 1 || isLoading()"
+                (clicked)="goToNextPage()">Next →</app-neu-button>
+        </div>
+    </footer>
+</div>
+
+<!-- ==========================================================================
+     BLOCK 4: Schedule Modal (after cloning)
+     ========================================================================== -->
+@if (scheduleTarget(); as program) {
+<div class="modal-backdrop" (click)="closeSchedule()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+            <div>
+                <p class="eyebrow">Schedule blueprint</p>
+                <h2>{{ program.name }}</h2>
+            </div>
+            <button type="button" class="close-btn" (click)="closeSchedule()" aria-label="Close">
+                <app-icon name="close" [size]="16" [strokeWidth]="2.2" />
+            </button>
+        </header>
+
+        <div class="field">
+            <label for="schedule-start">Start date</label>
+            <input id="schedule-start" class="neu-inset" type="date" [min]="todayValue" [value]="scheduleDate()"
+                (input)="onScheduleDateInput($any($event.target).value)" />
+        </div>
+
+        <div class="field">
+            <span class="field-label">Preferred training days</span>
+            <div class="day-grid">
+                @for (day of dayOptions; track day.value) {
+                <button type="button" class="day-chip" [class.active]="isDaySelected(day.value)"
+                    [attr.aria-pressed]="isDaySelected(day.value)" (click)="toggleDay(day.value)">
+                    {{ day.short }}
+                </button>
+                }
+            </div>
+            @if (selectedDays().length === 0) {
+            <p class="field-hint">Select at least one training day.</p>
+            }
+        </div>
+
+        <footer class="modal-footer">
+            <app-neu-button variant="secondary" [disabled]="isGenerating()" (clicked)="closeSchedule()">
+                Cancel
+            </app-neu-button>
+            <app-neu-button variant="primary" [disabled]="!canGenerate" [loading]="isGenerating()"
+                (clicked)="generateCalendar()">
+                <app-icon name="planned" [size]="14" [strokeWidth]="2.2" />
+                <span>Generate calendar</span>
+            </app-neu-button>
+        </footer>
+    </div>
+</div>
+}

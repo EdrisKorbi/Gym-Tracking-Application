@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OverviewComponent } from './overview.component';
 
@@ -8,6 +9,7 @@ describe('Overview', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OverviewComponent],
+      providers: [provideRouter([{ path: '**', children: [] }])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OverviewComponent);

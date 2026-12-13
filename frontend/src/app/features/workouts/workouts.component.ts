@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
 import { WorkoutService } from '../../core/services/workout.service';
-import { WorkoutResponse, WorkoutStatus } from '../../core/models/workout.model';
+import { WorkoutResponse, WorkoutStatus, WorkoutRequest } from '../../core/models/workout.model';
 import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
 import { NeuSegmentedComponent } from '../../shared/ui/neu-segmented/neu-segmented.component';
 import { NeuButtonComponent } from '../../shared/ui/neu-button/neu-button.component';
@@ -26,6 +26,8 @@ export class WorkoutsComponent implements OnInit {
   workouts = signal<WorkoutResponse[]>([]);
   hasInitialLoaded = signal<boolean>(false);
   isRefetching = signal<boolean>(false);
+  updatingWorkoutId = signal<string | null>(null);
+  actionError = signal<string | null>(null);
 
   currentPage = signal<number>(0);
   pageSize = signal<number>(10);
@@ -129,6 +131,48 @@ export class WorkoutsComponent implements OnInit {
 
   toggleNewMenu(): void {
     this.showNewWorkoutMenu.update(v => !v);
+  }
+
+  skipWorkout(workout: WorkoutResponse): void {
+    this.transitionStatus(workout, 'SKIPPED');
+  }
+
+  restoreWorkout(workout: WorkoutResponse): void {
+    this.transitionStatus(workout, 'PLANNED');
+  }
+
+  private transitionStatus(workout: WorkoutResponse, nextStatus: WorkoutStatus): void {
+    if (workout.status === nextStatus || this.updatingWorkoutId() !== null) return;
+
+    this.updatingWorkoutId.set(workout.id);
+    this.actionError.set(null);
+
+    const payload: WorkoutRequest = {
+      name: workout.name,
+      date: workout.date,
+      routineId: workout.routineId,
+      phaseId: workout.phaseId,
+      status: nextStatus,
+      exercises: (workout.exercises ?? []).map(ex => ({
+        id: ex.id,
+        name: ex.name,
+        sets: ex.sets,
+        reps: ex.reps,
+        weight: ex.weight,
+        exerciseOrder: ex.exerciseOrder
+      }))
+    };
+
+    this.workoutService
+      .updateWorkout(workout.id, payload)
+      .pipe(finalize(() => this.updatingWorkoutId.set(null)))
+      .subscribe({
+        next: () => this.loadWorkouts(),
+        error: err => {
+          console.error('Failed to update workout status', err);
+          this.actionError.set(err?.error?.message ?? 'Failed to update workout status.');
+        }
+      });
   }
 
   isOverdue(workout: WorkoutResponse): boolean {

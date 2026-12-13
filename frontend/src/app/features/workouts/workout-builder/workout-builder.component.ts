@@ -10,6 +10,8 @@ import {
 import { ExerciseRequest, WorkoutRequest, WorkoutStatus } from '../../../core/models/workout.model';
 import { ExerciseCatalogService } from '../../../core/services/exercise-catalog.service';
 import { WorkoutService } from '../../../core/services/workout.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
 
 // ==========================================================================
 // BLOCK 1: Component Metadata & Dependencies
@@ -17,7 +19,7 @@ import { WorkoutService } from '../../../core/services/workout.service';
 @Component({
   selector: 'app-workout-builder',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, IconComponent, NeuButtonComponent],
   templateUrl: './workout-builder.component.html',
   styleUrl: './workout-builder.component.scss',
 })

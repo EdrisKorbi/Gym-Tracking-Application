@@ -121,7 +121,7 @@ export class DashboardComponent implements OnInit {
         break;
       case 'programs':
         this.selectedTopTab.set('Workouts');
-        this.router.navigate(['/workouts']);
+        this.router.navigate(['/programs/templates']);
         break;
       case 'nutrition':
         this.selectedTopTab.set('Nutrition');

@@ -460,3 +460,35 @@
         transform: scale(1) translateY(0);
     }
 }
+/* ==========================================================================
+   Status Transition Error Banner
+   ========================================================================== */
+.action-error {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    color: var(--status-overdue);
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--surface-inset);
+    box-shadow: var(--neu-inset-sm);
+
+    span {
+        flex: 1 1 auto;
+    }
+
+    .dismiss {
+        border: none;
+        background: none;
+        color: inherit;
+        display: inline-flex;
+        cursor: pointer;
+        opacity: 0.7;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+}

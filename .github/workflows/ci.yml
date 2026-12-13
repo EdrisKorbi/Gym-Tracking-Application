@@ -2,7 +2,7 @@ name: Enterprise Backend CI
 
 on:
   push:
-    branches: [ "main", "develop" ]
+    branches: [ "main", "develop", "feature/**", "fix/**" ]
   pull_request:
     branches: [ "main" ]
 
@@ -12,7 +12,7 @@ jobs:
 
     steps:
           - name: Checkout Repository
-            uses: actions/checkout@v4
+            uses: actions/checkout@v5
 
           - name: Set up JDK 25
             uses: actions/setup-java@v5
@@ -23,4 +23,4 @@ jobs:
 
           - name: Run Unit & Testcontainers E2E HTTP Suite
             working-directory: ./backend
-            run: mvn clean test
+            run: ./mvnw -B clean test
