@@ -22,27 +22,19 @@
                 @if (showNewWorkoutMenu()) {
                 <div class="neu-dropdown-menu neu-raised">
                     <button type="button" class="menu-item" routerLink="/workouts/new"
-                        [queryParams]="{ mode: 'routine' }">
+                        (click)="showNewWorkoutMenu.set(false)">
+                        <span class="menu-icon neu-inset"><app-icon name="plus" [size]="18" /></span>
+                        <div class="text">
+                            <strong>Empty workout</strong>
+                            <span>Build a session from scratch</span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-item" routerLink="/workouts/new"
+                        [queryParams]="{ start: 'routine' }" (click)="showNewWorkoutMenu.set(false)">
                         <span class="menu-icon neu-inset"><app-icon name="routine" [size]="18" /></span>
                         <div class="text">
                             <strong>From a routine</strong>
-                            <span>Clone from an active program</span>
-                        </div>
-                    </button>
-                    <button type="button" class="menu-item" routerLink="/workouts/new"
-                        [queryParams]="{ mode: 'adhoc' }">
-                        <span class="menu-icon neu-inset"><app-icon name="adhoc" [size]="18" /></span>
-                        <div class="text">
-                            <strong>Ad-hoc in active phase</strong>
-                            <span>Linked to current phase</span>
-                        </div>
-                    </button>
-                    <button type="button" class="menu-item" routerLink="/workouts/new"
-                        [queryParams]="{ mode: 'offscript' }">
-                        <span class="menu-icon neu-inset"><app-icon name="offscript" [size]="18" /></span>
-                        <div class="text">
-                            <strong>Off-script</strong>
-                            <span>Start a blank session</span>
+                            <span>Start from one of your program days</span>
                         </div>
                     </button>
                 </div>

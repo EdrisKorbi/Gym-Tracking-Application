@@ -1,4 +1,4 @@
-export type WorkoutCreationMode = 'routine' | 'adhoc' | 'offscript';
+export type WorkoutStartMode = 'empty' | 'routine';
 
 export interface BuilderExerciseDraft {
     uid: string;
@@ -6,13 +6,4 @@ export interface BuilderExerciseDraft {
     sets: number;
     reps: number;
     weight: number;
-}
-
-export interface RoutineBlueprintPreset {
-    id: string;
-    routineId: string;
-    phaseId: string;
-    name: string;
-    focus: string;
-    exercises: Omit<BuilderExerciseDraft, 'uid'>[];
 }

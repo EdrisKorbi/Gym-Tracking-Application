@@ -1,17 +1,38 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { CatalogExercise } from '../../../core/models/exercise-catalog.model';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs/operators';
+
+import { CatalogExercise, MuscleGroup } from '../../../core/models/exercise-catalog.model';
 import {
-  BuilderExerciseDraft,
-  RoutineBlueprintPreset,
-  WorkoutCreationMode,
-} from '../../../core/models/workout-builder.model';
+  ProgramPhaseResponse,
+  ProgramResponse,
+  RoutineResponse,
+} from '../../../core/models/program.model';
+import { BuilderExerciseDraft, WorkoutStartMode } from '../../../core/models/workout-builder.model';
 import { ExerciseRequest, WorkoutRequest, WorkoutStatus } from '../../../core/models/workout.model';
 import { ExerciseCatalogService } from '../../../core/services/exercise-catalog.service';
+import { ProgramService } from '../../../core/services/program.service';
 import { WorkoutService } from '../../../core/services/workout.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
+
+interface CatalogGroup {
+  group: MuscleGroup;
+  items: readonly CatalogExercise[];
+}
+
+const MUSCLE_GROUP_ORDER: readonly MuscleGroup[] = [
+  'Chest',
+  'Back',
+  'Shoulders',
+  'Legs',
+  'Arms',
+  'Core',
+];
+
+const DEFAULT_SESSION_NAME = 'Workout';
 
 // ==========================================================================
 // BLOCK 1: Component Metadata & Dependencies
@@ -24,59 +45,97 @@ import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.com
   styleUrl: './workout-builder.component.scss',
 })
 export class WorkoutBuilderComponent implements OnInit {
-  // ==========================================================================
-  // BLOCK 2: Injected Services & Reactive State Signals
-  // ==========================================================================
   private readonly workoutService = inject(WorkoutService);
+  private readonly programService = inject(ProgramService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly catalogService = inject(ExerciseCatalogService);
 
-  public readonly creationMode = signal<WorkoutCreationMode>('routine');
-  public readonly sessionName = signal<string>('');
-  public readonly sessionDate = signal<string>(this.toLocalDateTimeInputValue(new Date()));
-  public readonly selectedBlueprintId = signal<string | null>(null);
-  public readonly exercises = signal<BuilderExerciseDraft[]>([
-    this.createEmptyDraft(),
-  ]);
+  // --- Start mode: empty or from a real routine ---
+  public readonly startMode = signal<WorkoutStartMode>('empty');
 
+  // --- Session identity ---
+  public readonly sessionName = signal<string>(DEFAULT_SESSION_NAME);
+  public readonly sessionDate = signal<string>(this.toLocalDateTimeInputValue(new Date()));
+
+  // --- Exercise drafts ---
+  public readonly exercises = signal<BuilderExerciseDraft[]>([this.createEmptyDraft()]);
+
+  // --- Real program / routine selector (routine mode) ---
+  public readonly programs = signal<readonly ProgramResponse[]>([]);
+  public readonly programsLoading = signal<boolean>(false);
+  public readonly programsError = signal<string | null>(null);
+  public readonly selectedProgramId = signal<string | null>(null);
+  public readonly selectedPhaseId = signal<string | null>(null);
+  public readonly selectedRoutineId = signal<string | null>(null);
+
+  // --- Exercise picker state ---
+  public readonly pickerOpen = signal<boolean>(false);
+  public readonly pickerQuery = signal<string>('');
+  public readonly pickerReplaceUid = signal<string | null>(null);
+
+  // --- Submission state ---
   public readonly isSubmitting = signal<boolean>(false);
   public readonly errorMessage = signal<string | null>(null);
 
-  // Quick-insert bar reads directly from the cached PostgreSQL catalog signal
-  public readonly quickCatalog = computed<readonly CatalogExercise[]>(() =>
-    this.catalogService.exercises()
+  // ==========================================================================
+  // BLOCK 2: Derived Selectors
+  // ==========================================================================
+  public readonly selectedProgram = computed<ProgramResponse | null>(() => {
+    const id = this.selectedProgramId();
+    return id ? this.programs().find((program) => program.id === id) ?? null : null;
+  });
+
+  public readonly programPhases = computed<readonly ProgramPhaseResponse[]>(() => {
+    const program = this.selectedProgram();
+    if (!program) return [];
+    return [...(program.phases ?? [])].sort((a, b) => a.phaseOrder - b.phaseOrder);
+  });
+
+  public readonly selectedPhase = computed<ProgramPhaseResponse | null>(() => {
+    const id = this.selectedPhaseId();
+    if (!id) return null;
+    return this.programPhases().find((phase) => phase.id === id) ?? null;
+  });
+
+  public readonly phaseRoutines = computed<readonly RoutineResponse[]>(() => {
+    const phase = this.selectedPhase();
+    if (!phase) return [];
+    return [...(phase.routines ?? [])].sort((a, b) => a.dayNumber - b.dayNumber);
+  });
+
+  public readonly selectedRoutine = computed<RoutineResponse | null>(() => {
+    const id = this.selectedRoutineId();
+    if (!id) return null;
+    return this.phaseRoutines().find((routine) => routine.id === id) ?? null;
+  });
+
+  // Quick picks read from the cached PostgreSQL catalog signal.
+  public readonly quickPicks = computed<readonly CatalogExercise[]>(() =>
+    this.catalogService.exercises().slice(0, 8)
   );
 
-  // Replace placeholder UUIDs with real routine/phase UUIDs from your backend/store
-  public readonly routineBlueprints: readonly RoutineBlueprintPreset[] = [
-    {
-      id: 'upper-a',
-      routineId: '00000000-0000-0000-0000-000000000001',
-      phaseId: '00000000-0000-0000-0000-000000000010',
-      name: 'Upper Power A',
-      focus: 'Compound Push & Pull',
-      exercises: [
-        { name: 'Barbell Bench Press', sets: 4, reps: 6, weight: 0 },
-        { name: 'Pendlay Barbell Row', sets: 4, reps: 8, weight: 0 },
-        { name: 'Overhead Barbell Press', sets: 3, reps: 8, weight: 0 },
-      ],
-    },
-    {
-      id: 'lower-a',
-      routineId: '00000000-0000-0000-0000-000000000002',
-      phaseId: '00000000-0000-0000-0000-000000000010',
-      name: 'Lower Strength A',
-      focus: 'Squat & Hinge',
-      exercises: [
-        { name: 'Barbell Back Squat', sets: 4, reps: 6, weight: 0 },
-        { name: 'Romanian Deadlift', sets: 3, reps: 8, weight: 0 },
-        { name: 'Leg Press', sets: 3, reps: 10, weight: 0 },
-      ],
-    },
-  ];
+  // Catalog filtered by the picker search, grouped by muscle group.
+  public readonly pickerGroups = computed<CatalogGroup[]>(() => {
+    const query = this.pickerQuery().trim().toLowerCase();
+    const matches = this.catalogService.exercises().filter((item) => {
+      if (!query) return true;
+      return (
+        item.name.toLowerCase().includes(query) ||
+        item.muscleGroup.toLowerCase().includes(query) ||
+        item.equipment.toLowerCase().includes(query)
+      );
+    });
+
+    return MUSCLE_GROUP_ORDER.map((group) => ({
+      group,
+      items: matches.filter((item) => item.muscleGroup === group),
+    })).filter((entry) => entry.items.length > 0);
+  });
 
   // ==========================================================================
-  // BLOCK 3: Computed Telemetry & Validation Selectors
+  // BLOCK 3: Computed Telemetry & Validation
   // ==========================================================================
   public readonly totalSetsCount = computed<number>(() =>
     this.exercises().reduce((sum, ex) => sum + (Number.isFinite(ex.sets) ? ex.sets : 0), 0)
@@ -101,7 +160,7 @@ export class WorkoutBuilderComponent implements OnInit {
   });
 
   // ==========================================================================
-  // BLOCK 4: Lifecycle & Mode / Blueprint Handlers
+  // BLOCK 4: Lifecycle & Start-Mode / Routine Handlers
   // ==========================================================================
   public ngOnInit(): void {
     this.catalogService.loadCatalog().subscribe({
@@ -111,64 +170,158 @@ export class WorkoutBuilderComponent implements OnInit {
         );
       },
     });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (params.get('start') === 'routine') {
+        this.startMode.set('routine');
+        this.loadPrograms();
+      } else {
+        this.startMode.set('empty');
+      }
+    });
   }
 
-  public setCreationMode(mode: WorkoutCreationMode): void {
-    this.creationMode.set(mode);
-    if (mode !== 'routine') {
-      this.selectedBlueprintId.set(null);
+  public setStartMode(mode: WorkoutStartMode): void {
+    this.startMode.set(mode);
+    if (mode === 'routine' && this.programs().length === 0 && !this.programsLoading()) {
+      this.loadPrograms();
     }
   }
 
-  public applyBlueprint(blueprint: RoutineBlueprintPreset): void {
-    this.selectedBlueprintId.set(blueprint.id);
-    if (!this.sessionName().trim()) {
-      this.sessionName.set(blueprint.name);
+  public loadPrograms(): void {
+    if (this.programsLoading()) return;
+    this.programsLoading.set(true);
+    this.programsError.set(null);
+
+    this.programService
+      .getAllPrograms(0, 50, 'name,asc')
+      .pipe(finalize(() => this.programsLoading.set(false)))
+      .subscribe({
+        next: (response) => this.programs.set(response.data.content ?? []),
+        error: (err) => {
+          this.programsError.set(err?.error?.message ?? 'Failed to load your programs.');
+        },
+      });
+  }
+
+  public selectProgram(programId: string): void {
+    this.selectedProgramId.set(programId || null);
+    this.selectedPhaseId.set(null);
+    this.selectedRoutineId.set(null);
+  }
+
+  public selectPhase(phaseId: string): void {
+    this.selectedPhaseId.set(phaseId || null);
+    this.selectedRoutineId.set(null);
+  }
+
+  public selectRoutine(routineId: string): void {
+    this.selectedRoutineId.set(routineId || null);
+    const routine = this.selectedRoutine();
+    if (!routine) return;
+
+    if (!this.sessionName().trim() || this.sessionName().trim() === DEFAULT_SESSION_NAME) {
+      this.sessionName.set(routine.name);
     }
-    this.exercises.set(
-      blueprint.exercises.map((item) => ({
+
+    const drafts = [...(routine.routineExercises ?? [])]
+      .sort((a, b) => a.exerciseOrder - b.exerciseOrder)
+      .map((exercise) => ({
         uid: this.generateUid(),
-        name: item.name,
-        sets: item.sets,
-        reps: item.reps,
-        weight: item.weight,
-      }))
-    );
+        name: exercise.name,
+        sets: exercise.targetSets,
+        reps: exercise.targetReps,
+        weight: 0,
+      }));
+
+    if (drafts.length > 0) {
+      this.exercises.set(drafts);
+    }
   }
 
   // ==========================================================================
-  // BLOCK 5: Movement Matrix Mutations & Reordering
+  // BLOCK 5: Exercise Picker
   // ==========================================================================
-  public addBlankExercise(): void {
-    this.exercises.update((list) => [...list, this.createEmptyDraft()]);
+  public openPicker(): void {
+    this.pickerReplaceUid.set(null);
+    this.pickerQuery.set('');
+    this.pickerOpen.set(true);
   }
 
-  public addQuickExercise(item: CatalogExercise): void {
-    const draft: BuilderExerciseDraft = {
-      uid: this.generateUid(),
+  public openPickerForReplace(uid: string): void {
+    this.pickerReplaceUid.set(uid);
+    this.pickerQuery.set('');
+    this.pickerOpen.set(true);
+  }
+
+  public closePicker(): void {
+    this.pickerOpen.set(false);
+    this.pickerReplaceUid.set(null);
+    this.pickerQuery.set('');
+  }
+
+  public onPickerQueryInput(value: string): void {
+    this.pickerQuery.set(value);
+  }
+
+  public chooseCatalogExercise(item: CatalogExercise): void {
+    const replaceUid = this.pickerReplaceUid();
+    if (replaceUid) {
+      this.exercises.update((list) =>
+        list.map((ex) =>
+          ex.uid === replaceUid
+            ? { ...ex, name: item.name, sets: item.defaultSets, reps: item.defaultReps }
+            : ex
+        )
+      );
+      this.closePicker();
+      return;
+    }
+
+    this.addExercise({
       name: item.name,
       sets: item.defaultSets,
       reps: item.defaultReps,
       weight: 0,
-    };
+    });
+    this.closePicker();
+  }
 
-    this.exercises.update((list) => {
-      // If there is a single untouched blank row, replace it cleanly
-      if (
-        list.length === 1 &&
-        !list[0].name.trim() &&
-        list[0].weight === 0
-      ) {
-        return [draft];
-      }
-      return [...list, draft];
+  public addCustomFromPicker(): void {
+    this.closePicker();
+    this.addBlankExercise();
+  }
+
+  public addQuickExercise(item: CatalogExercise): void {
+    this.addExercise({
+      name: item.name,
+      sets: item.defaultSets,
+      reps: item.defaultReps,
+      weight: 0,
     });
   }
 
+  // ==========================================================================
+  // BLOCK 6: Movement Mutations & Reordering
+  // ==========================================================================
+  public addBlankExercise(): void {
+    this.addExercise({ name: '', sets: 3, reps: 10, weight: 0 });
+  }
+
+  private addExercise(draft: Omit<BuilderExerciseDraft, 'uid'>): void {
+    const newDraft: BuilderExerciseDraft = { uid: this.generateUid(), ...draft };
+    this.exercises.update((list) => {
+      // If there is a single untouched blank row, replace it cleanly.
+      if (list.length === 1 && !list[0].name.trim() && list[0].weight === 0) {
+        return [newDraft];
+      }
+      return [...list, newDraft];
+    });
+    this.focusNode(newDraft.uid);
+  }
+
   public updateExerciseName(uid: string, name: string): void {
-    this.exercises.update((list) =>
-      list.map((ex) => (ex.uid === uid ? { ...ex, name } : ex))
-    );
+    this.exercises.update((list) => list.map((ex) => (ex.uid === uid ? { ...ex, name } : ex)));
   }
 
   public updateExerciseNumber(
@@ -177,26 +330,35 @@ export class WorkoutBuilderComponent implements OnInit {
     rawValue: string
   ): void {
     const parsed = Number(rawValue);
-    if (!Number.isFinite(parsed)) {
-      return;
-    }
+    if (!Number.isFinite(parsed)) return;
 
     const sanitized =
-      field === 'weight'
-        ? Math.max(0, parsed)
-        : Math.max(1, Math.floor(parsed));
+      field === 'weight' ? Math.max(0, parsed) : Math.max(1, Math.floor(parsed));
 
     this.exercises.update((list) =>
       list.map((ex) => (ex.uid === uid ? { ...ex, [field]: sanitized } : ex))
     );
   }
 
+  public adjustExerciseNumber(
+    uid: string,
+    field: 'sets' | 'reps' | 'weight',
+    delta: number
+  ): void {
+    this.exercises.update((list) =>
+      list.map((ex) => {
+        if (ex.uid !== uid) return ex;
+        const next = (ex[field] ?? 0) + delta;
+        const value = field === 'weight' ? Math.max(0, next) : Math.max(1, next);
+        return { ...ex, [field]: value };
+      })
+    );
+  }
+
   public moveExercise(index: number, delta: -1 | 1): void {
     const targetIndex = index + delta;
     this.exercises.update((list) => {
-      if (targetIndex < 0 || targetIndex >= list.length) {
-        return list;
-      }
+      if (targetIndex < 0 || targetIndex >= list.length) return list;
       const copy = [...list];
       const [moved] = copy.splice(index, 1);
       copy.splice(targetIndex, 0, moved);
@@ -205,21 +367,14 @@ export class WorkoutBuilderComponent implements OnInit {
   }
 
   public removeExercise(uid: string): void {
-    this.exercises.update((list) => {
-      if (list.length <= 1) {
-        return list;
-      }
-      return list.filter((ex) => ex.uid !== uid);
-    });
+    this.exercises.update((list) => list.filter((ex) => ex.uid !== uid));
   }
 
   // ==========================================================================
-  // BLOCK 6: Payload Mapping & Persistence Submission
+  // BLOCK 7: Payload Mapping & Persistence Submission
   // ==========================================================================
   public submitWorkout(status: WorkoutStatus): void {
-    if (!this.isFormValid() || this.isSubmitting()) {
-      return;
-    }
+    if (!this.isFormValid() || this.isSubmitting()) return;
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
@@ -238,19 +393,15 @@ export class WorkoutBuilderComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(
-          err?.error?.message ?? 'Failed to save workout session.'
-        );
+        this.errorMessage.set(err?.error?.message ?? 'Failed to save workout session.');
       },
     });
   }
 
   private buildWorkoutRequest(status: WorkoutStatus): WorkoutRequest {
-    const mode = this.creationMode();
-    const activeBlueprint =
-      mode === 'routine'
-        ? this.routineBlueprints.find((bp) => bp.id === this.selectedBlueprintId()) ?? null
-        : null;
+    const useRoutine = this.startMode() === 'routine';
+    const routine = useRoutine ? this.selectedRoutine() : null;
+    const phase = useRoutine ? this.selectedPhase() : null;
 
     const exerciseDtos: ExerciseRequest[] = this.exercises()
       .filter((ex) => ex.name.trim().length > 0)
@@ -265,8 +416,8 @@ export class WorkoutBuilderComponent implements OnInit {
     return {
       name: this.sessionName().trim(),
       date: new Date(this.sessionDate()).toISOString(),
-      routineId: activeBlueprint ? activeBlueprint.routineId : null,
-      phaseId: mode === 'routine' || mode === 'adhoc' ? activeBlueprint?.phaseId ?? null : null,
+      routineId: routine?.id ?? null,
+      phaseId: routine ? phase?.id ?? null : null,
       status,
       exercises: exerciseDtos,
     };
@@ -286,6 +437,16 @@ export class WorkoutBuilderComponent implements OnInit {
     return typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  private focusNode(uid: string): void {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-focus-uid="${uid}"]`);
+      if (!el) return;
+      el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      el.focus?.();
+    }, 0);
   }
 
   private toLocalDateTimeInputValue(date: Date): string {
