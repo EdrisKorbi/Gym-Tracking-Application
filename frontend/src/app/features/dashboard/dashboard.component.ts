@@ -1,27 +1,25 @@
-// ==========================================================================
-// BLOCK 1: Imports & Component Decorator
-// ==========================================================================
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
 
-// Services
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
+
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { WorkoutService } from '../../core/services/workout.service';
 
-// Models
 import { User } from '../../core/models/user.model';
 import { WorkoutResponse } from '../../core/models/workout.model';
 
-// UI Components
-import { NeuButtonComponent } from '../../shared/ui/neu-button/neu-button.component';
-import { NeuSegmentedComponent } from '../../shared/ui/neu-segmented/neu-segmented.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
-export type SideDockSection = 'grid' | 'workouts' | 'programs' | 'nutrition' | 'analytics' | 'community';
+export type AppSection = 'home' | 'workouts' | 'programs';
 
 @Component({
   selector: 'app-dashboard',
@@ -29,168 +27,71 @@ export type SideDockSection = 'grid' | 'workouts' | 'programs' | 'nutrition' | '
   imports: [
     CommonModule,
     RouterModule,
-    NeuButtonComponent,
-    NeuSegmentedComponent,
-    IconComponent
+    MatToolbarModule,
+    MatTabsModule,
+    MatButtonModule,
+    MatMenuModule,
+    MatDividerModule,
+    IconComponent,
   ],
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss'],
 })
 export class DashboardComponent implements OnInit {
-  private authService = inject(AuthService);
-  private userService = inject(UserService);
-  private workoutService = inject(WorkoutService);
-  private router = inject(Router);
-  private destroyRef = inject(DestroyRef);
+  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
+  private readonly workoutService = inject(WorkoutService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
-  // ==========================================================================
-  // BLOCK 2: Core State & Reactive Badge Signals
-  // ==========================================================================
-  currentUser = signal<User | null>(null);
-  isLoading = signal<boolean>(true);
-  isDarkMode = signal<boolean>(false);
+  readonly currentUser = signal<User | null>(null);
+  readonly isLoading = signal<boolean>(true);
+  readonly isDarkMode = signal<boolean>(false);
+  readonly section = signal<AppSection>('home');
+  readonly workoutAttentionBadge = signal<number>(0);
 
-  // Real data badge signals (0 = hidden)
-  unreadNotificationsCount = signal<number>(0);
-  workoutAttentionBadge = signal<number>(0);
-  programsBadge = signal<number>(0);
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
+  readonly fullName = computed(() => {
+    const user = this.currentUser();
+    if (!user) return 'Athlete';
+    return `${user.firstName} ${user.lastName}`.trim();
+  });
+  readonly initials = computed(() => {
+    const user = this.currentUser();
+    if (!user) return 'A';
+    return `${user.firstName?.charAt(0) ?? ''}${user.lastName?.charAt(0) ?? ''}`.toUpperCase() || 'A';
+  });
 
-  // Navigation Signals
-  topTabs = ['Overview', 'Workouts', 'Nutrition'];
-  selectedTopTab = signal<string>('Overview');
-  rangeOptions = ['30 days', '90 days', 'This year'];
-  selectedRange = signal<string>('30 days');
-  activeSideIcon = signal<SideDockSection>('grid');
-
-  // ==========================================================================
-  // BLOCK 3: Initialization & Automatic URL-to-Sidebar Sync
-  // ==========================================================================
   ngOnInit(): void {
+    this.isDarkMode.set(localStorage.getItem('theme') === 'dark');
     this.loadFreshProfile();
     this.refreshBadgeCounts();
-    this.syncNavigationFromUrl(this.router.url);
+    this.syncSectionFromUrl(this.router.url);
 
-    // Keep sidebar & top segmented tabs synced whenever route changes
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(event => {
-        this.syncNavigationFromUrl(event.urlAfterRedirects);
-      });
-
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      this.isDarkMode.set(true);
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+      .subscribe((event) => this.syncSectionFromUrl(event.urlAfterRedirects));
   }
 
-  private syncNavigationFromUrl(url: string): void {
-    if (url.includes('/workouts')) {
-      this.activeSideIcon.set('workouts');
-      this.selectedTopTab.set('Workouts');
+  private syncSectionFromUrl(url: string): void {
+    if (url.includes('/workouts') || url.includes('/admin')) {
+      this.section.set('workouts');
     } else if (url.includes('/programs')) {
-      this.activeSideIcon.set('programs');
-      this.selectedTopTab.set('Workouts');
-    } else if (url.includes('/nutrition')) {
-      this.activeSideIcon.set('nutrition');
-      this.selectedTopTab.set('Nutrition');
+      this.section.set('programs');
     } else {
-      this.activeSideIcon.set('grid');
-      this.selectedTopTab.set('Overview');
-    }
-  }
-
-  // ==========================================================================
-  // BLOCK 4: Reactive Sidebar & Top Tab Navigation Handlers
-  // ==========================================================================
-  onSideDockClick(section: SideDockSection): void {
-    this.activeSideIcon.set(section);
-
-    switch (section) {
-      case 'grid':
-      case 'analytics':
-        this.selectedTopTab.set('Overview');
-        this.router.navigate(['/overview']);
-        break;
-      case 'workouts':
-        this.selectedTopTab.set('Workouts');
-        this.router.navigate(['/workouts']);
-        break;
-      case 'programs':
-        this.selectedTopTab.set('Workouts');
-        this.router.navigate(['/programs/templates']);
-        break;
-      case 'nutrition':
-        this.selectedTopTab.set('Nutrition');
-        break;
-      case 'community':
-        break;
-    }
-  }
-
-  onTopTabChange(tab: string): void {
-    this.selectedTopTab.set(tab);
-    if (tab === 'Workouts') {
-      this.activeSideIcon.set('workouts');
-      this.router.navigate(['/workouts']);
-    } else if (tab === 'Overview') {
-      this.activeSideIcon.set('grid');
-      this.router.navigate(['/overview']);
-    } else if (tab === 'Nutrition') {
-      this.activeSideIcon.set('nutrition');
+      this.section.set('home');
     }
   }
 
   goToNewWorkout(): void {
-    this.activeSideIcon.set('workouts');
-    this.selectedTopTab.set('Workouts');
-    this.router.navigate(['/workouts']);
+    this.router.navigate(['/workouts/new']);
   }
 
-  goToAdmin(): void {
-    this.router.navigate(['/admin']);
-  }
-
-  // ==========================================================================
-  // BLOCK 5: Profile, Live Badge Calculation & Theme Switcher
-  // ==========================================================================
-  refreshBadgeCounts(): void {
-    this.workoutService.getAllWorkouts(0, 50, 'date,desc').subscribe({
-      next: (response) => {
-        const workouts: WorkoutResponse[] = response.data.content || [];
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const actionableCount = workouts.filter(w => {
-          if (w.status === 'IN_PROGRESS') return true;
-          if (w.status === 'PLANNED') {
-            return new Date(w.date) < today;
-          }
-          return false;
-        }).length;
-
-        this.workoutAttentionBadge.set(actionableCount);
-      },
-      error: () => this.workoutAttentionBadge.set(0)
-    });
-  }
-
-  loadFreshProfile(): void {
-    this.userService.getProfile().subscribe({
-      next: (response) => {
-        this.currentUser.set(response.data);
-        this.authService.syncProfile(response.data);
-        this.isLoading.set(false);
-      },
-      error: () => this.logout()
-    });
-  }
-
-  onRangeChange(range: string): void {
-    this.selectedRange.set(range);
+  toggleTheme(): void {
+    this.setTheme(!this.isDarkMode());
   }
 
   setTheme(dark: boolean): void {
@@ -218,5 +119,35 @@ export class DashboardComponent implements OnInit {
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  private refreshBadgeCounts(): void {
+    this.workoutService.getAllWorkouts(0, 50, 'date,desc').subscribe({
+      next: (response) => {
+        const workouts: WorkoutResponse[] = response.data.content || [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const actionableCount = workouts.filter((workout) => {
+          if (workout.status === 'IN_PROGRESS') return true;
+          if (workout.status === 'PLANNED') return new Date(workout.date) < today;
+          return false;
+        }).length;
+
+        this.workoutAttentionBadge.set(actionableCount);
+      },
+      error: () => this.workoutAttentionBadge.set(0),
+    });
+  }
+
+  private loadFreshProfile(): void {
+    this.userService.getProfile().subscribe({
+      next: (response) => {
+        this.currentUser.set(response.data);
+        this.authService.syncProfile(response.data);
+        this.isLoading.set(false);
+      },
+      error: () => this.logout(),
+    });
   }
 }

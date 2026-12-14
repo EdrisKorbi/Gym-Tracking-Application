@@ -1,918 +1,337 @@
-/* ==========================================================================
-   BLOCK 1: Local Tokens
-   ========================================================================== */
 :host {
-    --card-shadow: 6px 6px 16px rgba(163, 177, 198, 0.30),
-        -5px -5px 14px rgba(255, 255, 255, 0.65);
-    display: block;
-    width: 100%;
+  display: block;
 }
 
-:host-context([data-theme="dark"]) {
-    --card-shadow: 6px 6px 14px rgba(0, 0, 0, 0.55);
+.header-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-/* ==========================================================================
-   BLOCK 2: Page Shell & Header
-   ========================================================================== */
-.builder-container {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    width: 100%;
-    padding-bottom: 2.5rem;
-    box-sizing: border-box;
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.builder-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    padding: 1rem 1.25rem;
-    border-radius: 20px;
+.summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+  background: var(--mat-sys-surface-container-high);
 
-    .header-top-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    .header-identity {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .title-block {
-        h1 {
-            margin: 0 0 0.15rem;
-            font-size: 1.3rem;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: var(--text-main);
-        }
-
-        p {
-            margin: 0;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-    }
-
-    .header-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
+  strong {
+    color: var(--mat-sys-on-surface);
+  }
 }
 
-.summary-chips {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-
-    .chip {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.25rem;
-        padding: 0.3rem 0.6rem;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        background: var(--surface-inset);
-        box-shadow: var(--neu-inset-sm);
-
-        strong {
-            color: var(--text-main);
-        }
-    }
-}
-
-/* ==========================================================================
-   BLOCK 3: Error Banner
-   ========================================================================== */
 .error-banner {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.65rem 0.95rem;
-    border-radius: 12px;
-    color: var(--status-overdue);
-    font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+
+  span {
+    flex: 1 1 auto;
+  }
+}
+
+.section-card {
+  border-radius: 18px;
+  background: var(--mat-sys-surface-container-low);
+
+  .mat-mdc-card-content {
+    padding: 1.2rem 1.35rem;
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  h2 {
+    font-size: 1.1rem;
     font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
 
-    span {
-        flex: 1 1 auto;
-    }
-
-    .dismiss-btn {
-        border: none;
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
-        display: inline-flex;
-    }
+  p {
+    font-size: 0.86rem;
+  }
 }
 
-/* ==========================================================================
-   BLOCK 4: Start From Card
-   ========================================================================== */
-.start-card,
-.details-card,
-.exercises-card {
-    padding: 1rem 1.25rem;
-    border-radius: 20px;
-    background: var(--surface-color);
-    border: 1px solid var(--edge-border);
-    box-shadow: var(--card-shadow);
-}
+.start-toggle {
+  margin-bottom: 0.5rem;
 
-.card-head {
-    margin-bottom: 0.75rem;
-
-    h2 {
-        margin: 0 0 0.15rem;
-        font-size: 1.02rem;
-        font-weight: 800;
-        color: var(--text-main);
+  mat-button-toggle {
+    app-icon {
+      margin-right: 0.35rem;
+      vertical-align: middle;
     }
-
-    span {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-}
-
-.start-tabs {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.start-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.6rem 1rem;
-    border-radius: 12px;
-    border: 1px solid var(--edge-border);
-    background: var(--surface-color);
-    color: var(--text-muted);
-    font-size: 0.82rem;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    box-shadow: var(--neu-outset-sm);
-    transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-
-    &:hover:not(.active) {
-        color: var(--text-main);
-        background: var(--surface-hover);
-        transform: translateY(-1px);
-    }
-
-    &.active {
-        color: var(--accent-color);
-        background: color-mix(in srgb, var(--accent-color) 12%, var(--surface-color));
-        border-color: color-mix(in srgb, var(--accent-color) 40%, var(--edge-border));
-        box-shadow: var(--neu-inset-sm);
-    }
+  }
 }
 
 .routine-picker {
-    margin-top: 0.85rem;
-    padding: 0.85rem;
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.routine-fields,
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .picker-state {
-    font-size: 0.8rem;
-    color: var(--text-muted);
+  font-size: 0.88rem;
+  color: var(--mat-sys-on-surface-variant);
 
-    a {
-        color: var(--accent-color);
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    &.error {
-        color: var(--status-overdue);
-    }
-}
-
-.routine-fields {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.7rem;
-}
-
-.select-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-
-    span {
-        font-size: 0.64rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--text-muted);
-    }
-
-    select {
-        height: 38px;
-        border: none;
-        border-radius: 10px;
-        padding: 0 0.65rem;
-        font-family: inherit;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--text-main);
-        background: var(--surface-inset);
-        box-shadow: var(--neu-inset-sm);
-        outline: none;
-        cursor: pointer;
-
-        &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-    }
+  &.error {
+    color: var(--mat-sys-error);
+  }
 }
 
 .routine-loaded {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0;
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--mat-sys-on-surface-variant);
 
-    app-icon {
-        color: var(--status-completed);
-    }
-
-    strong {
-        color: var(--text-main);
-    }
+  app-icon {
+    color: var(--status-done);
+  }
 }
 
-/* ==========================================================================
-   BLOCK 5: Session Details
-   ========================================================================== */
-.details-card {
-    display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(220px, 0.9fr);
-    gap: 1rem;
-}
-
-.detail-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-
-    label {
-        font-size: 0.66rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--text-muted);
-    }
-
-    input {
-        height: 40px;
-        border: none;
-        border-radius: 11px;
-        padding: 0 0.8rem;
-        font-family: inherit;
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: var(--text-main);
-        background: var(--surface-inset);
-        box-shadow: var(--neu-inset-sm);
-        outline: none;
-
-        &::placeholder {
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-    }
-}
-
-/* ==========================================================================
-   BLOCK 6: Exercises Card
-   ========================================================================== */
-.exercises-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-}
-
-.exercises-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-
-    h2 {
-        margin: 0 0 0.15rem;
-        font-size: 1.02rem;
-        font-weight: 800;
-        color: var(--text-main);
-    }
-
-    p {
-        margin: 0;
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-}
-
-/* ==========================================================================
-   BLOCK 7: Quick-add Chips
-   ========================================================================== */
+/* Quick add */
 .quick-chips {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    .quick-label {
-        font-size: 0.64rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--text-muted);
-    }
-
-    .quick-items {
-        display: flex;
-        gap: 0.3rem;
-        flex-wrap: wrap;
-    }
-
-    .chip-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-        padding: 0.28rem 0.6rem;
-        border-radius: 999px;
-        border: 1px solid var(--edge-border);
-        background: var(--surface-color);
-        color: var(--text-main);
-        font-size: 0.7rem;
-        font-weight: 600;
-        font-family: inherit;
-        cursor: pointer;
-        box-shadow: var(--neu-outset-sm);
-        transition: color 0.15s ease, transform 0.15s ease;
-
-        &:hover {
-            color: var(--accent-color);
-            transform: translateY(-1px);
-        }
-    }
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
 }
 
-/* ==========================================================================
-   BLOCK 8: Exercise Picker
-   ========================================================================== */
+.quick-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.quick-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.quick-chip {
+  height: 32px;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+}
+
+/* Picker */
 .picker-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.8rem;
-    border-radius: 14px;
-    background: var(--surface-color);
-    border: 1px solid var(--accent-color);
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
-    animation: pickerIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 14px;
+  background: var(--mat-sys-surface-container);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
 }
 
-@keyframes pickerIn {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.picker-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    .picker-title {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        color: var(--accent-color);
-        font-size: 0.78rem;
-        white-space: nowrap;
-    }
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
 }
 
 .picker-search {
-    flex: 1 1 200px;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    height: 34px;
-    padding: 0 0.65rem;
-    border-radius: 999px;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-inset-sm);
-    color: var(--text-muted);
+  width: 100%;
 
-    input {
-        flex: 1 1 auto;
-        min-width: 0;
-        border: none;
-        background: transparent;
-        color: var(--text-main);
-        font-size: 0.8rem;
-        font-weight: 600;
-        font-family: inherit;
-        outline: none;
-
-        &::placeholder {
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-    }
-
-    .picker-clear {
-        border: none;
-        background: none;
-        color: var(--text-muted);
-        display: inline-flex;
-        cursor: pointer;
-    }
+  .search-prefix {
+    margin-right: 0.4rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
 }
 
 .picker-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    max-height: 260px;
-    overflow-y: auto;
-    padding-right: 0.2rem;
-
-    &::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: rgba(100, 116, 139, 0.25);
-        border-radius: 999px;
-    }
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+  padding-right: 0.25rem;
 }
 
 .picker-empty {
-    margin: 0;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    font-style: italic;
+  font-size: 0.86rem;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .picker-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
 
-    .picker-group-label {
-        font-size: 0.62rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--text-muted);
-    }
+.picker-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mat-sys-primary);
+}
 
-    .picker-items {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-        gap: 0.35rem;
-    }
+.picker-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.4rem;
 }
 
 .picker-item {
+  justify-content: flex-start;
+  text-align: left;
+  height: auto;
+  padding: 0.45rem 0.65rem;
+
+  ::ng-deep .mdc-button__label {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.1rem;
-    text-align: left;
-    padding: 0.4rem 0.55rem;
-    border-radius: 9px;
-    border: 1px solid var(--edge-border);
-    background: var(--surface-color);
-    cursor: pointer;
-    box-shadow: var(--neu-outset-sm);
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    line-height: 1.25;
+  }
+}
 
-    &:hover {
-        border-color: var(--accent-color);
-        transform: translateY(-1px);
-    }
+.picker-item-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
 
-    .picker-item-name {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--text-main);
-    }
-
-    .picker-item-meta {
-        font-size: 0.66rem;
-        color: var(--text-muted);
-    }
+.picker-item-meta {
+  font-size: 0.7rem;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .picker-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    .link-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        border: none;
-        background: none;
-        color: var(--accent-color);
-        font-size: 0.76rem;
-        font-weight: 800;
-        font-family: inherit;
-        cursor: pointer;
-        padding: 0.2rem;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
-    .picker-hint {
-        font-size: 0.68rem;
-        color: var(--text-muted);
-    }
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.65rem;
 }
 
-/* ==========================================================================
-   BLOCK 9: Empty State
-   ========================================================================== */
-.empty-cta {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.9rem;
-    border-radius: 12px;
-    border: 1px dashed var(--edge-border);
-    flex-wrap: wrap;
-}
-
-.empty-orb {
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: var(--accent-color);
-    background: var(--surface-color);
-    box-shadow: var(--neu-outset-sm);
-}
-
-.empty-copy {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 160px;
-
-    strong {
-        font-size: 0.84rem;
-        color: var(--text-main);
-    }
-
-    span {
-        font-size: 0.74rem;
-        color: var(--text-muted);
-    }
-}
-
-.cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    height: 34px;
-    padding: 0 0.9rem;
-    border-radius: 999px;
-    border: none;
-    background: var(--accent-color);
-    color: #ffffff;
-    font-size: 0.76rem;
-    font-weight: 800;
-    font-family: inherit;
-    cursor: pointer;
-    box-shadow: var(--neu-outset-sm);
-    transition: background 0.15s ease, transform 0.15s ease;
-
-    &:hover {
-        background: var(--accent-hover);
-        transform: translateY(-1px);
-    }
-}
-
-/* ==========================================================================
-   BLOCK 10: Exercise Cards (mobile-first)
-   ========================================================================== */
+/* Exercise rows */
 .exercise-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.exercise-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.7rem 0.8rem;
-    border-radius: 14px;
+.exercise-row {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 14px;
+  background: var(--mat-sys-surface);
+  padding: 0.85rem 0.95rem;
 }
 
 .ex-head {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-
-    .ex-order {
-        width: 26px;
-        height: 26px;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: var(--accent-color);
-        background: var(--surface-color);
-        box-shadow: var(--neu-outset-sm);
-        font-variant-numeric: tabular-nums;
-    }
-
-    .ex-name {
-        position: relative;
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-
-        input {
-            width: 100%;
-            min-width: 0;
-            border: none;
-            border-radius: 9px;
-            padding: 0.42rem 1.9rem 0.42rem 0.6rem;
-            background: var(--surface-color);
-            box-shadow: var(--neu-inset-sm);
-            font-size: 0.86rem;
-            font-weight: 700;
-            font-family: inherit;
-            color: var(--text-main);
-            outline: none;
-
-            &::placeholder {
-                color: var(--text-muted);
-                font-weight: 500;
-            }
-        }
-
-        .pick-btn {
-            position: absolute;
-            right: 0.35rem;
-            width: 24px;
-            height: 24px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-
-            &:hover {
-                color: var(--accent-color);
-                background: var(--surface-hover);
-            }
-        }
-    }
-
-    .ex-tools {
-        display: flex;
-        gap: 0.2rem;
-    }
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
-.tool-btn {
-    width: 28px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background: var(--surface-color);
-    color: var(--text-muted);
-    cursor: pointer;
-    box-shadow: var(--neu-outset-sm);
-    transition: color 0.15s ease, background 0.15s ease;
+.ex-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mat-sys-on-primary-container);
+  background: var(--mat-sys-primary-container);
+}
 
-    &:hover:not(:disabled) {
-        color: var(--accent-color);
-        background: var(--surface-hover);
-    }
+.ex-name-field {
+  flex: 1 1 auto;
+}
 
-    &.danger:hover:not(:disabled) {
-        color: #ffffff;
-        background: var(--status-overdue);
-    }
+.ex-tools {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 
-    &:disabled {
-        opacity: 0.32;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
+  .danger {
+    color: var(--mat-sys-error);
+  }
 }
 
 .ex-fields {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+
+  mat-icon-button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
 }
 
-.mini-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-
-    .mini-label {
-        font-size: 0.6rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: var(--text-muted);
-    }
-}
-
-.stepper {
-    display: flex;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.14rem;
-    border-radius: 9px;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-inset-sm);
-
-    .step-btn {
-        width: 26px;
-        height: 26px;
-        flex-shrink: 0;
-        border: none;
-        border-radius: 7px;
-        background: var(--surface-color);
-        color: var(--text-main);
-        font-size: 0.92rem;
-        font-weight: 800;
-        line-height: 1;
-        font-family: inherit;
-        cursor: pointer;
-        box-shadow: var(--neu-outset-sm);
-
-        &:hover {
-            color: var(--accent-color);
-        }
-
-        &:active {
-            box-shadow: var(--neu-inset-sm);
-        }
-    }
-
-    .step-value {
-        width: 100%;
-        min-width: 0;
-        border: none;
-        background: transparent;
-        text-align: center;
-        font-size: 0.82rem;
-        font-weight: 800;
-        font-family: inherit;
-        color: var(--text-main);
-        outline: none;
-        -moz-appearance: textfield;
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    }
-}
-
-/* ==========================================================================
-   BLOCK 11: Footer
-   ========================================================================== */
 .exercises-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.footer-summary {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 760px) {
+  .routine-fields,
+  .detail-grid,
+  .ex-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .ex-head {
     flex-wrap: wrap;
-    padding-top: 0.15rem;
+  }
 
-    &.hidden {
-        display: none;
-    }
-
-    .footer-summary {
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-}
-
-.add-block {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    border: 1px dashed var(--edge-border);
-    background: var(--surface-inset);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 800;
-    font-family: inherit;
-    padding: 0.55rem 0.9rem;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-        color: var(--accent-color);
-        border-color: var(--accent-color);
-    }
-}
-
-/* ==========================================================================
-   BLOCK 12: Responsive
-   ========================================================================== */
-@media (max-width: 860px) {
-    .routine-fields {
-        grid-template-columns: 1fr;
-    }
-
-    .details-card {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 620px) {
-    .builder-header .header-top-row {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .header-actions {
-        width: 100%;
-
-        app-neu-button {
-            flex: 1 1 auto;
-        }
-    }
-
-    .ex-fields {
-        grid-template-columns: 1fr;
-    }
-
-    .ex-head {
-        flex-wrap: wrap;
-
-        .ex-name {
-            order: 3;
-            flex-basis: 100%;
-        }
-    }
+  .ex-tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }

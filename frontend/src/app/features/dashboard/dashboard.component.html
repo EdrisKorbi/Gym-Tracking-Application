@@ -1,137 +1,109 @@
-<div class="app-shell">
+<mat-toolbar class="app-toolbar">
+  <a class="brand" routerLink="/overview" aria-label="FitPulse home">
+    <span class="brand-mark">
+      <app-icon name="barbell" [size]="18" [strokeWidth]="2.4" />
+    </span>
+    <span class="brand-name">FitPulse</span>
+  </a>
 
-    <!-- ==========================================================================
-         BLOCK 1: Sticky Top Header (Crisp 18px Bell SVG & Connected Actions)
-         ========================================================================== -->
-    <div class="sticky-header-mask">
-        <header class="top-header neu-raised cascade-item delay-1">
-            <div class="header-left">
-                <div class="brand">
-                    <div class="brand-logo neu-raised"></div>
-                    <div class="brand-text">
-                        <span class="brand-name">FitPulse</span>
-                        <span class="brand-sub">Performance</span>
-                    </div>
-                </div>
+  <nav mat-tab-nav-bar class="desktop-nav" [disableRipple]="true" [tabPanel]="navPanel" aria-label="Primary">
+    <a mat-tab-link [active]="section() === 'home'" routerLink="/overview">Home</a>
+    <a mat-tab-link [active]="section() === 'workouts'" routerLink="/workouts">
+      Workouts
+      @if (workoutAttentionBadge() > 0) {
+        <span class="tab-dot" [attr.aria-label]="workoutAttentionBadge() + ' workouts need attention'"></span>
+      }
+    </a>
+    <a mat-tab-link [active]="section() === 'programs'" routerLink="/programs">Programs</a>
+  </nav>
 
-                <app-neu-segmented [options]="topTabs" [selected]="selectedTopTab()"
-                    (selectedChange)="onTopTabChange($event)" />
-            </div>
+  <span class="toolbar-spacer"></span>
 
-            <div class="header-right">
-                <div class="search-box neu-inset">
-                    <span class="search-icon">
-                        <app-icon name="search" [size]="16" [strokeWidth]="2" />
-                    </span>
-                    <input type="text" placeholder="Search workouts..." />
-                    <kbd class="shortcut">⌘K</kbd>
-                </div>
+  <button mat-flat-button class="new-workout-btn" (click)="goToNewWorkout()">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.6" />
+    <span class="btn-label">New workout</span>
+  </button>
 
-                <div class="theme-pill neu-inset" [class.dark]="isDarkMode()" title="Switch Theme">
-                    <div class="theme-thumb"></div>
-                    <button type="button" class="theme-btn sun-btn" [class.active]="!isDarkMode()"
-                        (click)="setTheme(false)" aria-label="Light Mode">
-                        <app-icon name="sun" [size]="16" [strokeWidth]="2" />
-                    </button>
-                    <button type="button" class="theme-btn moon-btn" [class.active]="isDarkMode()"
-                        (click)="setTheme(true)" aria-label="Dark Mode">
-                        <app-icon name="moon" [size]="16" [strokeWidth]="2" />
-                    </button>
-                </div>
+  <button
+    mat-icon-button
+    type="button"
+    class="toolbar-icon-btn"
+    (click)="toggleTheme()"
+    [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    [attr.title]="isDarkMode() ? 'Light mode' : 'Dark mode'"
+  >
+    <app-icon [name]="isDarkMode() ? 'sun' : 'moon'" [size]="20" [strokeWidth]="2" />
+  </button>
 
-                <app-neu-button variant="icon" [badge]="unreadNotificationsCount()" title="Notifications">
-                    <app-icon name="bell" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
+  <button
+    mat-icon-button
+    type="button"
+    class="account-btn"
+    [matMenuTriggerFor]="accountMenu"
+    aria-label="Open account menu"
+  >
+    <span class="avatar">{{ initials() }}</span>
+  </button>
 
-                <app-neu-button variant="primary" (clicked)="goToNewWorkout()">
-                    <app-icon name="plus" [size]="16" [strokeWidth]="2.4" />
-                    <span>New Workout</span>
-                </app-neu-button>
-
-                <div class="user-chip neu-raised">
-                    <div class="avatar neu-inset">
-                        {{ currentUser()?.firstName?.charAt(0) || 'E' }}
-                    </div>
-                    <span class="user-full-name">
-                        {{ currentUser()?.firstName || 'Athlete' }} {{ currentUser()?.lastName || '' }}
-                    </span>
-                </div>
-
-                <app-neu-button variant="danger" (clicked)="logout()">
-                    Logout
-                </app-neu-button>
-            </div>
-        </header>
+  <mat-menu #accountMenu="matMenu" class="account-menu" xPosition="before">
+    <div class="menu-identity">
+      <span class="menu-avatar">{{ initials() }}</span>
+      <span class="menu-identity-text">
+        <strong>{{ fullName() }}</strong>
+        <span class="muted">{{ currentUser()?.email }}</span>
+      </span>
     </div>
+    <mat-divider />
 
-    <!-- ==========================================================================
-         BLOCK 2: Workspace Body & Reactive Left Vertical Dock
-         ========================================================================== -->
-    <div class="workspace">
+    <button mat-menu-item type="button" (click)="toggleTheme()">
+      <app-icon [name]="isDarkMode() ? 'sun' : 'moon'" [size]="18" [strokeWidth]="2" />
+      <span>{{ isDarkMode() ? 'Light mode' : 'Dark mode' }}</span>
+    </button>
 
-        <aside class="left-sidebar cascade-item delay-2">
-            <nav class="icon-dock neu-raised">
-                <app-neu-button variant="icon" [active]="activeSideIcon() === 'grid'"
-                    (clicked)="onSideDockClick('grid')" title="Overview">
-                    <app-icon name="grid" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
+    <mat-divider />
+    <button mat-menu-item type="button" routerLink="/programs/builder">
+      <app-icon name="plus" [size]="18" [strokeWidth]="2" />
+      <span>Program builder</span>
+    </button>
+    <button mat-menu-item type="button" routerLink="/programs/templates">
+      <app-icon name="programs" [size]="18" [strokeWidth]="2" />
+      <span>Program templates</span>
+    </button>
+    @if (isAdmin()) {
+      <button mat-menu-item type="button" routerLink="/admin">
+        <app-icon name="shield" [size]="18" [strokeWidth]="2" />
+        <span>Admin</span>
+      </button>
+    }
 
-                <app-neu-button variant="icon" [badge]="workoutAttentionBadge()"
-                    [active]="activeSideIcon() === 'workouts'" (clicked)="onSideDockClick('workouts')" title="Workouts">
-                    <app-icon name="barbell" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
+    <mat-divider />
+    <button mat-menu-item type="button" (click)="logout()">
+      <app-icon name="arrow-left" [size]="18" [strokeWidth]="2" />
+      <span>Log out</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
 
-                <app-neu-button variant="icon" [badge]="programsBadge()" [active]="activeSideIcon() === 'programs'"
-                    (clicked)="onSideDockClick('programs')" title="Programs">
-                    <app-icon name="programs" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
+<main class="app-content">
+  <mat-tab-nav-panel #navPanel>
+    <router-outlet />
+  </mat-tab-nav-panel>
+</main>
 
-                <app-neu-button variant="icon" [active]="activeSideIcon() === 'nutrition'"
-                    (clicked)="onSideDockClick('nutrition')" title="Nutrition">
-                    <app-icon name="nutrition" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
-
-                <app-neu-button variant="icon" [active]="activeSideIcon() === 'analytics'"
-                    (clicked)="onSideDockClick('analytics')" title="Analytics">
-                    <app-icon name="analytics" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
-
-                <app-neu-button variant="icon" [active]="activeSideIcon() === 'community'"
-                    (clicked)="onSideDockClick('community')" title="Community">
-                    <app-icon name="community" [size]="18" [strokeWidth]="2" />
-                </app-neu-button>
-            </nav>
-        </aside>
-
-        <!-- ======================================================================
-             BLOCK 3: Main Content & Reports Toolbar
-             ====================================================================== -->
-        <main class="main-panel">
-
-            <section class="reports-toolbar cascade-item delay-2">
-                <div class="toolbar-titles">
-                    <p class="eyebrow">Build a report from your own numbers</p>
-                    <h1>{{ selectedTopTab() }} Reports</h1>
-                </div>
-
-                <div class="toolbar-actions">
-                    @if (currentUser()?.role === 'ADMIN') {
-                    <app-neu-button variant="secondary" (clicked)="goToAdmin()">
-                        <app-icon name="shield" [size]="16" [strokeWidth]="2" />
-                        <span>Admin Portal</span>
-                    </app-neu-button>
-                    }
-                    <app-neu-segmented [options]="rangeOptions" [selected]="selectedRange()"
-                        (selectedChange)="onRangeChange($event)" />
-                    <app-neu-button variant="primary">
-                        <app-icon name="download" [size]="16" [strokeWidth]="2" />
-                        <span>Export CSV</span>
-                    </app-neu-button>
-                </div>
-            </section>
-
-            <router-outlet></router-outlet>
-
-        </main>
-    </div>
-</div>
+<nav class="bottom-nav" aria-label="Primary">
+  <a class="bottom-item" routerLink="/overview" [class.active]="section() === 'home'">
+    <app-icon name="grid" [size]="22" [strokeWidth]="2" />
+    <span>Home</span>
+  </a>
+  <a class="bottom-item" routerLink="/workouts" [class.active]="section() === 'workouts'">
+    <app-icon name="barbell" [size]="22" [strokeWidth]="2" />
+    <span>Workouts</span>
+    @if (workoutAttentionBadge() > 0) {
+      <span class="bottom-badge">{{ workoutAttentionBadge() }}</span>
+    }
+  </a>
+  <a class="bottom-item" routerLink="/programs" [class.active]="section() === 'programs'">
+    <app-icon name="programs" [size]="22" [strokeWidth]="2" />
+    <span>Programs</span>
+  </a>
+</nav>

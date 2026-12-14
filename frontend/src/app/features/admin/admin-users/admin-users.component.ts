@@ -6,7 +6,14 @@ import { Router } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { UserService } from '../../../core/services/user.service';
 import { User } from '../../../core/models/user.model';
-import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
@@ -16,7 +23,18 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, NeuButtonComponent, DatePipe, IconComponent],
+  imports: [
+    CommonModule,
+    DatePipe,
+    IconComponent,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './admin-users.component.html',
   styleUrls: ['./admin-users.component.scss']
 })
@@ -52,6 +70,8 @@ export class AdminUsersComponent implements OnInit {
   updatingUserId = signal<string | null>(null);
   errorMessage = signal<string | null>(null);
   cascadeFlip = signal<boolean>(false);
+
+  readonly displayedColumns = ['user', 'email', 'joined', 'role', 'status', 'actions'];
 
   ngOnInit(): void {
     this.searchSubject.pipe(

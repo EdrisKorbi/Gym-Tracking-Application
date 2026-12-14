@@ -1,469 +1,448 @@
-<div class="builder-container">
-
-    <!-- ==========================================================================
-         BLOCK 1: Header / Command Bar
-         ========================================================================== -->
-    <header class="builder-header neu-raised">
-        <div class="title-block">
-            <button type="button" class="back-btn" (click)="goToTemplates()" title="Back to templates">
-                <app-icon name="arrow-left" [size]="16" [strokeWidth]="2.2" />
-            </button>
-            <div>
-                <h1>{{ isEditMode() ? 'Edit Program Blueprint' : 'New Program Blueprint' }}</h1>
-                <p>
-                    Build a program from <strong>phases</strong>, <strong>days</strong>, and
-                    <strong>exercises</strong>.
-                    @if (isEditMode()) {
-                    <span class="mode-tag">Update mode keeps existing row IDs.</span>
-                    } @else {
-                    <span class="mode-tag">New draft — nothing is saved yet.</span>
-                    }
-                </p>
-            </div>
-        </div>
-
-        <div class="header-actions">
-            <div class="summary-chips">
-                <span class="chip"><strong>{{ phaseCount() }}</strong> phases</span>
-                <span class="chip"><strong>{{ routineCount() }}</strong> days</span>
-                <span class="chip"><strong>{{ exerciseCount() }}</strong> exercises</span>
-                <span class="chip"><strong>{{ totalSetCount() }}</strong> sets</span>
-            </div>
-
-            <app-neu-button variant="secondary" (clicked)="goToTemplates()">
-                <app-icon name="programs" [size]="14" [strokeWidth]="2.2" />
-                <span>Catalog</span>
-            </app-neu-button>
-
-            <app-neu-button variant="primary" [disabled]="!isValid() || isSaving()" [loading]="isSaving()"
-                [loadingText]="'Saving…'" (clicked)="saveProgram()">
-                <app-icon name="completed" [size]="14" [strokeWidth]="2.2" />
-                <span>{{ isEditMode() ? 'Save changes' : 'Create program' }}</span>
-            </app-neu-button>
-        </div>
-    </header>
-
-    <!-- ==========================================================================
-         BLOCK 2: Guided "How to build" Strip
-         ========================================================================== -->
-    <section class="howto-strip neu-inset" aria-label="How to build a program">
-        <div class="howto-steps">
-            <div class="howto-step">
-                <span class="howto-num">1</span>
-                <div class="howto-copy"><strong>Name it</strong><small>Title your program</small></div>
-            </div>
-            <span class="howto-arrow">→</span>
-            <div class="howto-step">
-                <span class="howto-num">2</span>
-                <div class="howto-copy"><strong>Add phases</strong><small>Training blocks</small></div>
-            </div>
-            <span class="howto-arrow">→</span>
-            <div class="howto-step">
-                <span class="howto-num">3</span>
-                <div class="howto-copy"><strong>Add days</strong><small>One session each</small></div>
-            </div>
-            <span class="howto-arrow">→</span>
-            <div class="howto-step">
-                <span class="howto-num">4</span>
-                <div class="howto-copy"><strong>Add exercises</strong><small>Sets &amp; reps</small></div>
-            </div>
-        </div>
-        <p class="howto-note">
-            A <strong>phase</strong> is a training block. Each phase holds <strong>days</strong>; each
-            day holds its <strong>exercises</strong>.
+<div class="page program-builder">
+  <header class="page-header">
+    <div class="header-identity">
+      <button mat-icon-button type="button" (click)="goToTemplates()" aria-label="Back to programs">
+        <app-icon name="arrow-left" [size]="20" [strokeWidth]="2.2" />
+      </button>
+      <div>
+        <p class="eyebrow">Program builder</p>
+        <h1>{{ isEditMode() ? 'Edit program' : 'New program' }}</h1>
+        <p class="subtitle">
+          Build your plan with stages, training days, and exercises.
+          @if (!isEditMode()) {
+            <span class="mode-tag">Nothing is saved until you finish.</span>
+          }
         </p>
-    </section>
-
-    <!-- ==========================================================================
-         BLOCK 3: Banners
-         ========================================================================== -->
-    @if (loadError()) {
-    <div class="banner error neu-inset">
-        <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
-        <span>{{ loadError() }}</span>
-        <button type="button" class="dismiss" (click)="loadError.set(null)" aria-label="Dismiss error">
-            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
-        </button>
+      </div>
     </div>
-    }
 
-    @if (saveError()) {
-    <div class="banner error neu-inset">
-        <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
-        <span>{{ saveError() }}</span>
-        <button type="button" class="dismiss" (click)="saveError.set(null)" aria-label="Dismiss error">
-            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
-        </button>
-    </div>
-    }
+    <div class="page-actions">
+      <div class="summary-chips">
+        <span class="chip"><strong>{{ phaseCount() }}</strong> stages</span>
+        <span class="chip"><strong>{{ routineCount() }}</strong> days</span>
+        <span class="chip"><strong>{{ exerciseCount() }}</strong> exercises</span>
+        <span class="chip"><strong>{{ totalSetCount() }}</strong> sets</span>
+      </div>
 
-    @if (successMessage()) {
-    <div class="banner success neu-inset">
-        <app-icon name="completed" [size]="16" [strokeWidth]="2.2" />
-        <span>{{ successMessage() }}</span>
-        <button type="button" class="dismiss" (click)="successMessage.set(null)" aria-label="Dismiss message">
-            <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
-        </button>
-    </div>
-    }
-
-    @if (isLoading()) {
-    <div class="state-stage">
-        <div class="spinner"></div>
-        <p>Loading blueprint…</p>
-    </div>
-    } @else {
-
-    <div class="builder-body">
-
-        <!-- ======================================================================
-             BLOCK 4: Metadata Panel
-             ====================================================================== -->
-        <section class="meta-panel neu-raised">
-            <div class="field">
-                <label for="program-name">Program name</label>
-                <input id="program-name" class="neu-inset" type="text" placeholder="e.g. Hypertrophy Block A"
-                    [value]="programName()" (input)="onProgramNameInput($any($event.target).value)" />
-            </div>
-
-            <div class="field">
-                <label for="program-description">Description <span class="optional">(optional)</span></label>
-                <textarea id="program-description" class="neu-inset" rows="3"
-                    placeholder="Goal, audience, and focus of this program…" [value]="programDescription()"
-                    (input)="onProgramDescriptionInput($any($event.target).value)"></textarea>
-            </div>
-
-            @if (canPublishTemplate()) {
-            <label class="toggle-row">
-                <input type="checkbox" [checked]="isTemplate()"
-                    (change)="onTemplateToggle($any($event.target).checked)" />
-                <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                <span class="toggle-copy">
-                    <strong>Publish as master template</strong>
-                    <small>Admins only — appears in the template marketplace.</small>
-                </span>
-            </label>
-            }
-        </section>
-
-        <!-- ======================================================================
-             BLOCK 5: Validation Summary
-             ====================================================================== -->
-        @if (!isValid()) {
-        <section class="validation-panel neu-inset">
-            <header>
-                <app-icon name="overdue" [size]="15" [strokeWidth]="2.2" />
-                <strong>{{ validationErrors().length }} item(s) need attention</strong>
-            </header>
-            <ul>
-                @for (error of validationErrors(); track error) {
-                <li>{{ error }}</li>
-                }
-            </ul>
-        </section>
+      <button mat-flat-button color="primary" type="button" [disabled]="!isValid() || isSaving()" (click)="saveProgram()">
+        @if (isSaving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          <app-icon name="completed" [size]="16" [strokeWidth]="2.4" />
         }
+        <span>{{ isEditMode() ? 'Save changes' : 'Create program' }}</span>
+      </button>
+    </div>
+  </header>
 
-        <!-- ======================================================================
-             BLOCK 6: Phase → Day → Exercise Tree
-             ====================================================================== -->
-        <section class="phase-stack">
-            @for (phase of phases(); track phase.uid; let phaseIndex = $index; let phaseFirst = $first; let
-            phaseLast = $last) {
-            <article class="phase-card neu-raised">
-                <header class="phase-header">
-                    <button type="button" class="collapse-btn" (click)="togglePhase(phase.uid)"
-                        [attr.aria-expanded]="phase.expanded" [attr.aria-label]="'Toggle phase ' + (phaseIndex + 1)">
-                        <span class="phase-badge">{{ phaseIndex + 1 }}</span>
-                        <app-icon [name]="phase.expanded ? 'arrow-up' : 'arrow-down'" [size]="13"
-                            [strokeWidth]="2.4" />
-                    </button>
+  <section class="howto" aria-label="How to build a program">
+    <div class="howto-step">
+      <span class="howto-num">1</span>
+      <span class="howto-copy"><strong>Name it</strong><small>Give your program a clear title.</small></span>
+    </div>
+    <div class="howto-step">
+      <span class="howto-num">2</span>
+      <span class="howto-copy"><strong>Add stages</strong><small>Stages group weeks of training.</small></span>
+    </div>
+    <div class="howto-step">
+      <span class="howto-num">3</span>
+      <span class="howto-copy"><strong>Fill days</strong><small>Each day holds its exercises.</small></span>
+    </div>
+  </section>
 
-                    <div class="phase-title">
-                        <label class="field-tag">Phase {{ phaseIndex + 1 }}</label>
-                        <input class="phase-name neu-inset" type="text" placeholder="e.g. Foundation Block"
-                            [attr.data-focus-uid]="phase.uid" [value]="phase.name"
-                            (input)="updatePhaseName(phase.uid, $any($event.target).value)"
-                            aria-label="Phase name" />
+  @if (loadError()) {
+    <div class="banner error" role="alert">
+      <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+      <span>{{ loadError() }}</span>
+      <button mat-icon-button type="button" class="dismiss" (click)="loadError.set(null)" aria-label="Dismiss error">
+        <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
+      </button>
+    </div>
+  }
+
+  @if (saveError()) {
+    <div class="banner error" role="alert">
+      <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+      <span>{{ saveError() }}</span>
+      <button mat-icon-button type="button" class="dismiss" (click)="saveError.set(null)" aria-label="Dismiss error">
+        <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
+      </button>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="banner success">
+      <app-icon name="completed" [size]="16" [strokeWidth]="2.2" />
+      <span>{{ successMessage() }}</span>
+      <button mat-icon-button type="button" class="dismiss" (click)="successMessage.set(null)" aria-label="Dismiss message">
+        <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
+      </button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="center-spinner">
+      <mat-spinner diameter="36" />
+    </div>
+  } @else {
+    <mat-card class="details-card" appearance="outlined">
+      <mat-card-content>
+        <div class="details-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Program name</mat-label>
+            <input
+              matInput
+              type="text"
+              placeholder="e.g. Beginner strength plan"
+              [value]="programName()"
+              (input)="onProgramNameInput($any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Description (optional)</mat-label>
+            <textarea
+              matInput
+              rows="2"
+              placeholder="What is this program for?"
+              [value]="programDescription()"
+              (input)="onProgramDescriptionInput($any($event.target).value)"
+            ></textarea>
+          </mat-form-field>
+        </div>
+
+        @if (canPublishTemplate()) {
+          <mat-checkbox [checked]="isTemplate()" (change)="onTemplateToggle($any($event.checked))">
+            Publish as a program template
+            <span class="checkbox-hint">Admins only — other people can copy it.</span>
+          </mat-checkbox>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    @if (!isValid()) {
+      <div class="validation-panel">
+        <header>
+          <app-icon name="overdue" [size]="15" [strokeWidth]="2.2" />
+          <strong>{{ validationErrors().length }} item(s) need attention</strong>
+        </header>
+        <ul>
+          @for (error of validationErrors(); track error) {
+            <li>{{ error }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <section class="stage-stack">
+      @for (phase of phases(); track phase.uid; let phaseIndex = $index; let phaseFirst = $first; let phaseLast = $last) {
+        <mat-card class="stage-card" appearance="outlined">
+          <mat-card-content>
+            <header class="stage-header">
+              <button
+                mat-icon-button
+                type="button"
+                class="collapse-btn"
+                (click)="togglePhase(phase.uid)"
+                [attr.aria-expanded]="phase.expanded"
+                [attr.aria-label]="'Toggle stage ' + (phaseIndex + 1)"
+              >
+                <app-icon [name]="phase.expanded ? 'arrow-up' : 'arrow-down'" [size]="16" [strokeWidth]="2.4" />
+              </button>
+
+              <span class="stage-badge">{{ phaseIndex + 1 }}</span>
+
+              <mat-form-field appearance="outline" class="stage-name-field" subscriptSizing="dynamic">
+                <mat-label>Stage name</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  placeholder="e.g. Foundation block"
+                  [attr.data-focus-uid]="phase.uid"
+                  [value]="phase.name"
+                  (input)="updatePhaseName(phase.uid, $any($event.target).value)"
+                />
+              </mat-form-field>
+
+              <span class="stage-meta">
+                {{ phase.routines.length }} {{ phase.routines.length === 1 ? 'day' : 'days' }}
+              </span>
+
+              <div class="stage-tools">
+                <button mat-icon-button type="button" [disabled]="phaseFirst" (click)="movePhase(phase.uid, -1)" aria-label="Move stage up">
+                  <app-icon name="arrow-up" [size]="15" [strokeWidth]="2.4" />
+                </button>
+                <button mat-icon-button type="button" [disabled]="phaseLast" (click)="movePhase(phase.uid, 1)" aria-label="Move stage down">
+                  <app-icon name="arrow-down" [size]="15" [strokeWidth]="2.4" />
+                </button>
+                <button mat-icon-button type="button" class="danger" (click)="removePhase(phase.uid)" aria-label="Remove stage">
+                  <app-icon name="trash" [size]="15" [strokeWidth]="2.2" />
+                </button>
+              </div>
+
+              <button mat-stroked-button type="button" (click)="addRoutine(phase.uid)">
+                <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
+                <span>Add day</span>
+              </button>
+            </header>
+
+            @if (phase.expanded) {
+              <div class="stage-body">
+                @if (phase.routines.length === 0) {
+                  <div class="inline-empty">
+                    <app-icon name="planned" [size]="22" [strokeWidth]="1.9" />
+                    <div>
+                      <strong>No days yet</strong>
+                      <span>Add your first training day to this stage.</span>
                     </div>
+                    <button mat-flat-button color="primary" type="button" (click)="addRoutine(phase.uid)">Add day</button>
+                  </div>
+                }
 
-                    <span class="phase-meta">{{ phase.routines.length }}
-                        {{ phase.routines.length === 1 ? 'day' : 'days' }}</span>
+                @for (routine of phase.routines; track routine.uid; let routineFirst = $first; let routineLast = $last) {
+                  <div class="day-card">
+                    <header class="day-header">
+                      <div class="day-badge">
+                        <span class="day-label">Day</span>
+                        <input
+                          class="day-number"
+                          type="number"
+                          min="1"
+                          [value]="routine.dayNumber"
+                          (input)="updateRoutineDay(phase.uid, routine.uid, $any($event.target).value)"
+                          aria-label="Day number"
+                        />
+                      </div>
 
-                    <div class="phase-tools">
-                        <button type="button" class="tool-btn" [disabled]="phaseFirst"
-                            (click)="movePhase(phase.uid, -1)" title="Move phase up">
-                            <app-icon name="arrow-up" [size]="13" [strokeWidth]="2.4" />
+                      <mat-form-field appearance="outline" class="day-name-field" subscriptSizing="dynamic">
+                        <mat-label>Day name</mat-label>
+                        <input
+                          matInput
+                          type="text"
+                          placeholder="e.g. Push — chest & shoulders"
+                          [attr.data-focus-uid]="routine.uid"
+                          [value]="routine.name"
+                          (input)="updateRoutineName(phase.uid, routine.uid, $any($event.target).value)"
+                        />
+                      </mat-form-field>
+
+                      <span class="day-meta">
+                        {{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }}
+                        · {{ routineSets(routine) }} sets
+                      </span>
+
+                      <div class="day-tools">
+                        <button mat-icon-button type="button" [disabled]="routineFirst" (click)="moveRoutine(phase.uid, routine.uid, -1)" aria-label="Move day up">
+                          <app-icon name="arrow-up" [size]="14" [strokeWidth]="2.4" />
                         </button>
-                        <button type="button" class="tool-btn" [disabled]="phaseLast"
-                            (click)="movePhase(phase.uid, 1)" title="Move phase down">
-                            <app-icon name="arrow-down" [size]="13" [strokeWidth]="2.4" />
+                        <button mat-icon-button type="button" [disabled]="routineLast" (click)="moveRoutine(phase.uid, routine.uid, 1)" aria-label="Move day down">
+                          <app-icon name="arrow-down" [size]="14" [strokeWidth]="2.4" />
                         </button>
-                        <button type="button" class="tool-btn danger" (click)="removePhase(phase.uid)"
-                            title="Remove phase">
-                            <app-icon name="trash" [size]="13" [strokeWidth]="2.2" />
+                        <button mat-icon-button type="button" class="danger" (click)="removeRoutine(phase.uid, routine.uid)" aria-label="Remove day">
+                          <app-icon name="trash" [size]="14" [strokeWidth]="2.2" />
                         </button>
-                    </div>
+                      </div>
+                    </header>
 
-                    <button type="button" class="add-day-btn" (click)="addRoutine(phase.uid)">
-                        <app-icon name="plus" [size]="13" [strokeWidth]="2.6" />
-                        <span>Add day</span>
-                    </button>
-                </header>
-
-                @if (phase.expanded) {
-                <div class="phase-body">
-
-                    @if (phase.routines.length === 0) {
-                    <div class="empty-cta">
-                        <div class="empty-orb">
-                            <app-icon name="planned" [size]="22" [strokeWidth]="1.9" />
+                    @if (quickPicks().length > 0) {
+                      <div class="quick-chips">
+                        <span class="quick-label">Quick add</span>
+                        <div class="quick-items">
+                          @for (item of quickPicks(); track item.id) {
+                            <button
+                              mat-stroked-button
+                              type="button"
+                              class="quick-chip"
+                              (click)="addQuickExercise(phase.uid, routine.uid, item)"
+                              [attr.title]="item.muscleGroup + ' · ' + item.equipment"
+                            >
+                              <app-icon name="plus" [size]="11" [strokeWidth]="2.8" />
+                              <span>{{ item.name }}</span>
+                            </button>
+                          }
                         </div>
-                        <div class="empty-copy">
-                            <strong>No days yet</strong>
-                            <span>Add your first training day to this phase.</span>
-                        </div>
-                        <button type="button" class="cta-btn" (click)="addRoutine(phase.uid)">
-                            <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
-                            <span>Add first day</span>
-                        </button>
-                    </div>
+                      </div>
                     }
 
-                    @for (routine of phase.routines; track routine.uid; let routineFirst = $first; let
-                    routineLast = $last) {
-                    <div class="day-card neu-inset">
-                        <header class="day-header">
-                            <div class="day-badge">
-                                <span class="day-label">DAY</span>
-                                <input class="day-input" type="number" min="1" [value]="routine.dayNumber"
-                                    (input)="updateRoutineDay(phase.uid, routine.uid, $any($event.target).value)"
-                                    aria-label="Day number" />
+                    @if (routine.exercises.length > 0) {
+                      <div class="exercise-table">
+                        <div class="exercise-head">
+                          <span class="col-order">#</span>
+                          <span class="col-name-h">Exercise</span>
+                          <span class="col-num-h">Sets</span>
+                          <span class="col-num-h">Reps</span>
+                          <span class="col-actions-h">Order</span>
+                        </div>
+
+                        @for (exercise of routine.exercises; track exercise.uid; let exerciseIndex = $index; let exerciseFirst = $first; let exerciseLast = $last) {
+                          <div class="exercise-row">
+                            <span class="col-order row-order">{{ exerciseIndex + 1 }}</span>
+
+                            <mat-form-field appearance="outline" class="col-name" subscriptSizing="dynamic">
+                              <mat-label>Exercise</mat-label>
+                              <input
+                                matInput
+                                type="text"
+                                placeholder="e.g. Bench press"
+                                [attr.data-focus-uid]="exercise.uid"
+                                [value]="exercise.name"
+                                (input)="updateExerciseName(phase.uid, routine.uid, exercise.uid, $any($event.target).value)"
+                              />
+                              <button
+                                mat-icon-button
+                                matSuffix
+                                type="button"
+                                (click)="openPickerForExercise(phase.uid, routine.uid, exercise.uid)"
+                                aria-label="Pick from catalog"
+                              >
+                                <app-icon name="search" [size]="15" [strokeWidth]="2.2" />
+                              </button>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="outline" class="col-num" subscriptSizing="dynamic">
+                              <mat-label>Sets</mat-label>
+                              <button mat-icon-button matPrefix type="button" (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetSets', -1)" aria-label="Decrease sets">
+                                <span class="step-glyph">−</span>
+                              </button>
+                              <input
+                                matInput
+                                type="number"
+                                min="1"
+                                [value]="exercise.targetSets"
+                                (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetSets', $any($event.target).value)"
+                                aria-label="Target sets"
+                              />
+                              <button mat-icon-button matSuffix type="button" (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetSets', 1)" aria-label="Increase sets">
+                                <app-icon name="plus" [size]="12" [strokeWidth]="2.8" />
+                              </button>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="outline" class="col-num" subscriptSizing="dynamic">
+                              <mat-label>Reps</mat-label>
+                              <button mat-icon-button matPrefix type="button" (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetReps', -1)" aria-label="Decrease reps">
+                                <span class="step-glyph">−</span>
+                              </button>
+                              <input
+                                matInput
+                                type="number"
+                                min="1"
+                                [value]="exercise.targetReps"
+                                (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetReps', $any($event.target).value)"
+                                aria-label="Target reps"
+                              />
+                              <button mat-icon-button matSuffix type="button" (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetReps', 1)" aria-label="Increase reps">
+                                <app-icon name="plus" [size]="12" [strokeWidth]="2.8" />
+                              </button>
+                            </mat-form-field>
+
+                            <div class="col-actions row-tools">
+                              <button mat-icon-button type="button" [disabled]="exerciseFirst" (click)="moveExercise(phase.uid, routine.uid, exercise.uid, -1)" aria-label="Move exercise up">
+                                <app-icon name="arrow-up" [size]="14" [strokeWidth]="2.4" />
+                              </button>
+                              <button mat-icon-button type="button" [disabled]="exerciseLast" (click)="moveExercise(phase.uid, routine.uid, exercise.uid, 1)" aria-label="Move exercise down">
+                                <app-icon name="arrow-down" [size]="14" [strokeWidth]="2.4" />
+                              </button>
+                              <button mat-icon-button type="button" (click)="duplicateExercise(phase.uid, routine.uid, exercise.uid)" aria-label="Duplicate exercise">
+                                <app-icon name="programs" [size]="14" [strokeWidth]="2.2" />
+                              </button>
+                              <button mat-icon-button type="button" class="danger" (click)="removeExercise(phase.uid, routine.uid, exercise.uid)" aria-label="Remove exercise">
+                                <app-icon name="trash" [size]="14" [strokeWidth]="2.2" />
+                              </button>
                             </div>
+                          </div>
+                        }
+                      </div>
+                    } @else {
+                      <div class="inline-empty compact">
+                        <app-icon name="barbell" [size]="20" [strokeWidth]="1.9" />
+                        <div>
+                          <strong>No exercises yet</strong>
+                          <span>Pick from the catalog or add a custom movement.</span>
+                        </div>
+                        <button mat-stroked-button type="button" (click)="openPickerForNew(phase.uid, routine.uid)">Add exercise</button>
+                      </div>
+                    }
 
-                            <input class="day-name" type="text" placeholder="e.g. Push — chest &amp; shoulders"
-                                [attr.data-focus-uid]="routine.uid" [value]="routine.name"
-                                (input)="updateRoutineName(phase.uid, routine.uid, $any($event.target).value)"
-                                aria-label="Day name" />
+                    <button mat-button type="button" class="add-exercise-btn" (click)="openPickerForNew(phase.uid, routine.uid)">
+                      <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
+                      <span>Add exercise</span>
+                    </button>
 
-                            <span class="day-meta">
-                                {{ routine.exercises.length }}
-                                {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }}
-                                · {{ routineSets(routine) }} sets
-                            </span>
-
-                            <div class="day-tools">
-                                <button type="button" class="tool-btn" [disabled]="routineFirst"
-                                    (click)="moveRoutine(phase.uid, routine.uid, -1)" title="Move day up">
-                                    <app-icon name="arrow-up" [size]="12" [strokeWidth]="2.4" />
-                                </button>
-                                <button type="button" class="tool-btn" [disabled]="routineLast"
-                                    (click)="moveRoutine(phase.uid, routine.uid, 1)" title="Move day down">
-                                    <app-icon name="arrow-down" [size]="12" [strokeWidth]="2.4" />
-                                </button>
-                                <button type="button" class="tool-btn danger"
-                                    (click)="removeRoutine(phase.uid, routine.uid)" title="Remove day">
-                                    <app-icon name="trash" [size]="12" [strokeWidth]="2.2" />
-                                </button>
-                            </div>
+                    @if (pickerOpenFor(phase.uid, routine.uid)) {
+                      <div class="picker-panel">
+                        <header class="picker-header">
+                          <div class="picker-title">
+                            <app-icon name="barbell" [size]="16" [strokeWidth]="2.2" />
+                            <strong>{{ pickerIsReplace() ? 'Replace exercise' : 'Add exercise to ' + routine.name }}</strong>
+                          </div>
+                          <button mat-icon-button type="button" (click)="closePicker()" aria-label="Close picker">
+                            <app-icon name="close" [size]="16" [strokeWidth]="2.4" />
+                          </button>
                         </header>
 
-                        <!-- Quick-add common movements -->
-                        @if (quickPicks().length > 0) {
-                        <div class="quick-chips">
-                            <span class="quick-label">Quick add</span>
-                            <div class="quick-items">
-                                @for (item of quickPicks(); track item.id) {
-                                <button type="button" class="chip-btn"
-                                    (click)="addQuickExercise(phase.uid, routine.uid, item)"
-                                    [title]="item.muscleGroup + ' · ' + item.equipment">
-                                    <app-icon name="plus" [size]="11" [strokeWidth]="2.8" />
-                                    <span>{{ item.name }}</span>
-                                </button>
-                                }
-                            </div>
-                        </div>
-                        }
-
-                        <!-- Exercise rows -->
-                        @if (routine.exercises.length > 0) {
-                        <div class="exercise-table">
-                            <div class="exercise-head">
-                                <span class="col-order">#</span>
-                                <span class="col-name-h">Exercise</span>
-                                <span class="col-num-h">Sets</span>
-                                <span class="col-num-h">Reps</span>
-                                <span class="col-actions-h">Order</span>
-                            </div>
-
-                            @for (exercise of routine.exercises; track exercise.uid; let exerciseIndex = $index; let
-                            exerciseFirst = $first; let exerciseLast = $last) {
-                            <div class="exercise-row">
-                                <span class="col-order row-order">{{ exerciseIndex + 1 }}</span>
-
-                                <div class="col-name">
-                                    <input class="exercise-name" type="text" placeholder="e.g. Bench Press"
-                                        [attr.data-focus-uid]="exercise.uid" [value]="exercise.name"
-                                        (input)="updateExerciseName(phase.uid, routine.uid, exercise.uid, $any($event.target).value)"
-                                        aria-label="Exercise name" />
-                                    <button type="button" class="pick-btn"
-                                        (click)="openPickerForExercise(phase.uid, routine.uid, exercise.uid)"
-                                        title="Pick from catalog">
-                                        <app-icon name="search" [size]="13" [strokeWidth]="2.4" />
-                                    </button>
-                                </div>
-
-                                <div class="col-num">
-                                    <div class="stepper">
-                                        <button type="button" class="step-btn"
-                                            (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetSets', -1)"
-                                            aria-label="Decrease sets">−</button>
-                                        <input class="step-value" type="number" min="1"
-                                            [value]="exercise.targetSets"
-                                            (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetSets', $any($event.target).value)"
-                                            aria-label="Target sets" />
-                                        <button type="button" class="step-btn"
-                                            (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetSets', 1)"
-                                            aria-label="Increase sets">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="col-num">
-                                    <div class="stepper">
-                                        <button type="button" class="step-btn"
-                                            (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetReps', -1)"
-                                            aria-label="Decrease reps">−</button>
-                                        <input class="step-value" type="number" min="1"
-                                            [value]="exercise.targetReps"
-                                            (input)="updateExerciseNumber(phase.uid, routine.uid, exercise.uid, 'targetReps', $any($event.target).value)"
-                                            aria-label="Target reps" />
-                                        <button type="button" class="step-btn"
-                                            (click)="adjustExercise(phase.uid, routine.uid, exercise.uid, 'targetReps', 1)"
-                                            aria-label="Increase reps">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="col-actions row-tools">
-                                    <button type="button" class="tool-btn" [disabled]="exerciseFirst"
-                                        (click)="moveExercise(phase.uid, routine.uid, exercise.uid, -1)"
-                                        title="Move up">
-                                        <app-icon name="arrow-up" [size]="12" [strokeWidth]="2.4" />
-                                    </button>
-                                    <button type="button" class="tool-btn" [disabled]="exerciseLast"
-                                        (click)="moveExercise(phase.uid, routine.uid, exercise.uid, 1)"
-                                        title="Move down">
-                                        <app-icon name="arrow-down" [size]="12" [strokeWidth]="2.4" />
-                                    </button>
-                                    <button type="button" class="tool-btn"
-                                        (click)="duplicateExercise(phase.uid, routine.uid, exercise.uid)"
-                                        title="Duplicate">
-                                        <span class="dup-glyph">⧉</span>
-                                    </button>
-                                    <button type="button" class="tool-btn danger"
-                                        (click)="removeExercise(phase.uid, routine.uid, exercise.uid)"
-                                        title="Remove exercise">
-                                        <app-icon name="trash" [size]="12" [strokeWidth]="2.2" />
-                                    </button>
-                                </div>
-                            </div>
-                            }
-                        </div>
-                        } @else {
-                        <div class="day-empty">
-                            <div class="empty-copy">
-                                <strong>No exercises yet</strong>
-                                <span>Pick from the catalog or add a custom movement.</span>
-                            </div>
-                            <button type="button" class="cta-btn" (click)="openPickerForNew(phase.uid, routine.uid)">
-                                <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
-                                <span>Add first exercise</span>
+                        <mat-form-field appearance="outline" class="picker-search" subscriptSizing="dynamic">
+                          <mat-label>Search exercises</mat-label>
+                          <app-icon matPrefix name="search" [size]="18" [strokeWidth]="2.2" class="search-prefix" />
+                          <input
+                            matInput
+                            type="text"
+                            placeholder="Name, muscle, or equipment"
+                            [value]="pickerQuery()"
+                            (input)="onPickerQueryInput($any($event.target).value)"
+                          />
+                          @if (pickerQuery()) {
+                            <button mat-icon-button matSuffix type="button" (click)="onPickerQueryInput('')" aria-label="Clear search">
+                              <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
                             </button>
-                        </div>
-                        }
+                          }
+                        </mat-form-field>
 
-                        <div class="day-footer">
-                            <button type="button" class="add-exercise-btn" (click)="openPickerForNew(phase.uid, routine.uid)">
-                                <app-icon name="plus" [size]="13" [strokeWidth]="2.6" />
-                                <span>Add exercise</span>
-                            </button>
-                        </div>
+                        <div class="picker-body">
+                          @if (pickerGroups().length === 0) {
+                            <p class="picker-empty">No match found. Add a custom exercise below.</p>
+                          }
 
-                        <!-- ============================================================
-                             Exercise Picker (catalog search)
-                             ============================================================ -->
-                        @if (pickerOpenFor(phase.uid, routine.uid)) {
-                        <div class="picker-panel neu-raised">
-                            <header class="picker-header">
-                                <div class="picker-title">
-                                    <app-icon name="barbell" [size]="15" [strokeWidth]="2.2" />
-                                    <strong>{{ pickerIsReplace() ? 'Replace exercise' : 'Add exercise to ' + routine.name }}</strong>
-                                </div>
-                                <div class="picker-search neu-inset">
-                                    <app-icon name="search" [size]="14" [strokeWidth]="2.2" />
-                                    <input type="text" autofocus placeholder="Search name, muscle, or equipment…"
-                                        [value]="pickerQuery()" (input)="onPickerQueryInput($any($event.target).value)"
-                                        aria-label="Search exercise catalog" />
-                                    @if (pickerQuery()) {
-                                    <button type="button" class="picker-clear" (click)="onPickerQueryInput('')"
-                                        aria-label="Clear search">
-                                        <app-icon name="close" [size]="12" [strokeWidth]="2.4" />
-                                    </button>
-                                    }
-                                </div>
-                                <button type="button" class="tool-btn" (click)="closePicker()" title="Close picker">
-                                    <app-icon name="close" [size]="13" [strokeWidth]="2.4" />
-                                </button>
-                            </header>
-
-                            <div class="picker-body">
-                                @if (pickerGroups().length === 0) {
-                                <p class="picker-empty">No catalog match. Use “Add custom exercise” below.</p>
+                          @for (group of pickerGroups(); track group.group) {
+                            <div class="picker-group">
+                              <span class="picker-group-label">{{ group.group }}</span>
+                              <div class="picker-items">
+                                @for (item of group.items; track item.id) {
+                                  <button mat-stroked-button type="button" class="picker-item" (click)="chooseCatalogExercise(item)">
+                                    <span class="picker-item-name">{{ item.name }}</span>
+                                    <span class="picker-item-meta">{{ item.equipment }} · {{ item.defaultSets }}×{{ item.defaultReps }}</span>
+                                  </button>
                                 }
-
-                                @for (group of pickerGroups(); track group.group) {
-                                <div class="picker-group">
-                                    <span class="picker-group-label">{{ group.group }}</span>
-                                    <div class="picker-items">
-                                        @for (item of group.items; track item.id) {
-                                        <button type="button" class="picker-item" (click)="chooseCatalogExercise(item)">
-                                            <span class="picker-item-name">{{ item.name }}</span>
-                                            <span class="picker-item-meta">
-                                                {{ item.equipment }} · {{ item.defaultSets }}×{{ item.defaultReps }}
-                                            </span>
-                                        </button>
-                                        }
-                                    </div>
-                                </div>
-                                }
+                              </div>
                             </div>
-
-                            <footer class="picker-footer">
-                                <button type="button" class="link-btn" (click)="addCustomFromPicker()">
-                                    <app-icon name="plus" [size]="12" [strokeWidth]="2.6" />
-                                    <span>Add custom exercise</span>
-                                </button>
-                                <span class="picker-hint">Tap any movement to add it instantly.</span>
-                            </footer>
+                          }
                         </div>
-                        }
-                    </div>
+
+                        <footer class="picker-footer">
+                          <button mat-button type="button" (click)="addCustomFromPicker()">
+                            <app-icon name="plus" [size]="13" [strokeWidth]="2.6" />
+                            <span>Add custom exercise</span>
+                          </button>
+                        </footer>
+                      </div>
                     }
-
-                    <button type="button" class="add-block" (click)="addRoutine(phase.uid)">
-                        <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
-                        <span>Add another day</span>
-                    </button>
-                </div>
+                  </div>
                 }
-            </article>
+
+                <button mat-stroked-button type="button" class="add-block" (click)="addRoutine(phase.uid)">
+                  <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
+                  <span>Add another day</span>
+                </button>
+              </div>
             }
-        </section>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
 
-        <button type="button" class="add-phase" (click)="addPhase()">
-            <app-icon name="plus" [size]="15" [strokeWidth]="2.6" />
-            <span>Add phase</span>
-            <small>Phases group days into training blocks</small>
-        </button>
-
-    </div>
-    }
+    <button type="button" class="add-stage" (click)="addPhase()">
+      <app-icon name="plus" [size]="16" [strokeWidth]="2.6" />
+      <span>Add stage</span>
+      <small>Stages group days into training blocks</small>
+    </button>
+  }
 </div>

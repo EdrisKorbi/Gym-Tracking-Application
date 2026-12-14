@@ -8,12 +8,28 @@ import { WorkoutService } from '../../../core/services/workout.service';
 import { WorkoutResponse, WorkoutStatus, ExerciseRequest } from '../../../core/models/workout.model';
 import { ExecutionSetRow, ExecutionExerciseBlock } from '../../../core/models/workout-execution.model';
 import { IconComponent, IconName } from '../../../shared/ui/icon/icon.component';
-import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 @Component({
   selector: 'app-workout-execution',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent, NeuButtonComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    IconComponent,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './workout-execution.component.html',
   styleUrls: ['./workout-execution.component.scss'],
   providers: [DatePipe]
@@ -127,7 +143,7 @@ export class WorkoutExecutionComponent implements OnInit {
             this.errorMessage.set('Workout session could not be found.');
           }
         },
-        error: () => this.errorMessage.set('Failed to load workout telemetry from server.')
+        error: () => this.errorMessage.set('Failed to load this workout from the server.')
       });
   }
 
@@ -403,13 +419,13 @@ export class WorkoutExecutionComponent implements OnInit {
   getStatusConfig(status: WorkoutStatus): { icon: IconName; label: string; tone: string } {
     switch (status) {
       case 'PLANNED':
-        return { icon: 'planned', label: 'Planned', tone: 'info' };
+        return { icon: 'planned', label: 'Upcoming', tone: 'status-upcoming' };
       case 'IN_PROGRESS':
-        return { icon: 'in-progress', label: 'In progress', tone: 'primary' };
+        return { icon: 'in-progress', label: 'In progress', tone: 'status-in-progress' };
       case 'COMPLETED':
-        return { icon: 'completed', label: 'Completed', tone: 'success' };
+        return { icon: 'completed', label: 'Done', tone: 'status-completed' };
       case 'SKIPPED':
-        return { icon: 'skipped', label: 'Skipped', tone: 'neutral' };
+        return { icon: 'skipped', label: 'Skipped', tone: 'status-skipped' };
     }
   }
 }

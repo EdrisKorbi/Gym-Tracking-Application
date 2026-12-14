@@ -1,6 +1,155 @@
-<section class="kpi-grid cascade-item delay-3">
-    @for (card of kpiCards(); track card.title) {
-    <app-neu-stat-card [icon]="card.icon" [title]="card.title" [value]="card.value" [trend]="card.trend"
-        [isPositive]="card.isPositive" [highlighted]="card.highlighted" [sparklinePath]="card.sparkline" />
+<div class="page home">
+  <header class="page-header welcome">
+    <div>
+      <p class="eyebrow">{{ greeting() }}</p>
+      <h1>Welcome back, {{ firstName() }}</h1>
+      <p class="subtitle">Here is your training at a glance. Small steps, every week.</p>
+    </div>
+    <div class="page-actions">
+      <button mat-flat-button color="primary" routerLink="/workouts/new">
+        <app-icon name="plus" [size]="16" [strokeWidth]="2.5" />
+        <span>New workout</span>
+      </button>
+      <button mat-stroked-button routerLink="/workouts">
+        <app-icon name="barbell" [size]="16" [strokeWidth]="2.2" />
+        <span>Workout log</span>
+      </button>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="center-spinner">
+      <mat-spinner diameter="36" />
+    </div>
+  } @else {
+    <!-- Today's workout -->
+    @if (todaysWorkout(); as workout) {
+      <mat-card class="today-card" appearance="outlined">
+        <mat-card-content class="today-content">
+          <div class="today-left">
+            <span class="today-label">
+              <app-icon [name]="todayIsFuture() ? 'planned' : 'barbell'" [size]="15" [strokeWidth]="2.4" />
+              {{ todayIsFuture() ? 'Up next' : "Today's workout" }}
+            </span>
+            <h2>{{ workout.name }}</h2>
+            <p class="today-meta">
+              {{ workout.date | date: 'EEEE, MMM d' }} · {{ workout.exercises.length }}
+              {{ workout.exercises.length === 1 ? 'exercise' : 'exercises' }}
+            </p>
+          </div>
+
+          <div class="today-right">
+            <span class="status-chip" [ngClass]="statusClass(workout.status)">
+              {{ statusLabel(workout.status) }}
+            </span>
+            <a mat-flat-button color="primary" [routerLink]="['/workouts', workout.id]">
+              {{ workoutActionLabel(workout.status) }}
+            </a>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <mat-card class="today-card empty-today" appearance="outlined">
+        <mat-card-content class="today-content">
+          <div class="today-left">
+            <span class="today-label">
+              <app-icon name="planned" [size]="15" [strokeWidth]="2.4" />
+              Nothing scheduled
+            </span>
+            <h2>No workout planned yet</h2>
+            <p class="today-meta">Create a workout from scratch or copy a program template to get a plan.</p>
+          </div>
+          <div class="today-right">
+            <a mat-flat-button color="primary" routerLink="/workouts/new">Create workout</a>
+            <a mat-stroked-button routerLink="/programs">Browse programs</a>
+          </div>
+        </mat-card-content>
+      </mat-card>
     }
-</section>
+
+    <!-- KPI cards -->
+    <section class="kpi-grid" aria-label="Training summary">
+      @for (card of kpiCards(); track card.title) {
+        <mat-card class="kpi-card" appearance="outlined" [class.highlighted]="card.highlighted">
+          <mat-card-content>
+            <span class="kpi-icon">
+              <app-icon [name]="card.icon" [size]="18" [strokeWidth]="2.2" />
+            </span>
+            <span class="kpi-value">{{ card.value }}</span>
+            <span class="kpi-title">{{ card.title }}</span>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+
+    <div class="home-grid">
+      <!-- Recent workouts -->
+      <section class="recent-block">
+        <div class="section-title">
+          <h2>Recent workouts</h2>
+          <a mat-button routerLink="/workouts">See all</a>
+        </div>
+
+        @if (recentWorkouts().length === 0) {
+          <div class="empty-state">
+            <app-icon name="barbell" [size]="30" [strokeWidth]="1.8" />
+            <h3>Your log is empty</h3>
+            <p>Log your first workout and it will show up here.</p>
+            <a mat-flat-button color="primary" routerLink="/workouts/new">Log a workout</a>
+          </div>
+        } @else {
+          <div class="recent-list">
+            @for (workout of recentWorkouts(); track workout.id) {
+              <a class="recent-item" [routerLink]="['/workouts', workout.id]">
+                <span class="recent-date">
+                  <strong>{{ workout.date | date: 'EEE' }}</strong>
+                  <span>{{ workout.date | date: 'MMM d' }}</span>
+                </span>
+                <span class="recent-main">
+                  <span class="recent-name">{{ workout.name }}</span>
+                  <span class="muted">
+                    {{ workout.exercises.length }}
+                    {{ workout.exercises.length === 1 ? 'exercise' : 'exercises' }}
+                  </span>
+                </span>
+                <span class="status-chip" [ngClass]="statusClass(workout.status)">
+                  {{ statusLabel(workout.status) }}
+                </span>
+              </a>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Quick links -->
+      <aside class="quick-block surface-card">
+        <h2>Keep going</h2>
+        <p class="muted quick-intro">Pick your next step. Everything is one tap away.</p>
+
+        <a class="quick-item" routerLink="/workouts/new">
+          <span class="quick-icon"><app-icon name="plus" [size]="18" [strokeWidth]="2.2" /></span>
+          <span>
+            <strong>Start a new workout</strong>
+            <span class="muted">Build your session exercise by exercise.</span>
+          </span>
+        </a>
+
+        <a class="quick-item" routerLink="/programs">
+          <span class="quick-icon"><app-icon name="programs" [size]="18" [strokeWidth]="2.2" /></span>
+          <span>
+            <strong>Follow a program</strong>
+            <span class="muted">Copy a ready-made plan and stay consistent.</span>
+          </span>
+        </a>
+
+        <a class="quick-item" routerLink="/workouts">
+          <span class="quick-icon"><app-icon name="clock" [size]="18" [strokeWidth]="2.2" /></span>
+          <span>
+            <strong>Review your history</strong>
+            <span class="muted">{{ activeProgramCount() }} workout(s) in progress.</span>
+          </span>
+        </a>
+      </aside>
+    </div>
+  }
+</div>

@@ -1,494 +1,141 @@
-/* ==========================================================================
-   BLOCK 1: Container & Header Plate (Matches Dashboard Card Geometry)
-   ========================================================================== */
 :host {
-    display: block;
-    width: 100%;
+  display: block;
 }
 
-.workouts-container {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    width: 100%;
-    box-sizing: border-box;
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.workouts-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    border-radius: 20px;
+.status-chips {
+  --mat-chip-label-text-size: 0.82rem;
 
-    .title-block {
-        h1 {
-            margin: 0 0 0.25rem 0;
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.02em;
-        }
-
-        p {
-            margin: 0;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-    }
-
-    .header-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.85rem;
-    }
-}
-
-/* ==========================================================================
-   BLOCK 2: Filter Pills (Matches .channel-pill in Dashboard — Zero Bottom Glow)
-   ========================================================================== */
-.filter-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.25rem 0.15rem;
-    flex-wrap: wrap;
-}
-
-.filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 36px;
-    padding: 0 1.05rem;
-    border-radius: 999px;
-    border: 1px solid var(--edge-border);
-    outline: none;
-    background-color: var(--surface-color);
-    color: var(--text-muted);
-    font-family: inherit;
+  mat-chip-option {
     font-weight: 600;
-    font-size: 0.8rem;
-    cursor: pointer;
-    box-shadow: 3px 3px 7px var(--shadow-dark), -2px -2px 6px var(--shadow-light);
-    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-
-    .pill-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-muted);
-        transition: color 0.18s ease;
-    }
-
-    &:hover:not(.active):not(:disabled) {
-        background-color: var(--surface-hover);
-        color: var(--text-main);
-        transform: translateY(-1px);
-    }
-
-    &.active,
-    &:active:not(:disabled) {
-        background-color: var(--surface-inset);
-        color: var(--text-main);
-        border-color: var(--inset-border);
-        box-shadow:
-            inset 4px 4px 8px var(--shadow-dark),
-            inset -2px -2px 5px var(--shadow-light);
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
-
-    /* Theme-aware icon colors (Indigo / Cyan / Royal Violet in Dark Mode) */
-    &.tone-info:hover .pill-icon,
-    &.tone-info.active .pill-icon {
-        color: var(--status-planned);
-    }
-
-    &.tone-primary:hover .pill-icon,
-    &.tone-primary.active .pill-icon {
-        color: var(--status-progress);
-    }
-
-    &.tone-success:hover .pill-icon,
-    &.tone-success.active .pill-icon {
-        color: var(--status-completed);
-    }
-
-    &.tone-neutral:hover .pill-icon,
-    &.tone-neutral.active .pill-icon {
-        color: var(--status-skipped);
-    }
+  }
 }
 
-/* Remove the bottom-right inner light haze in Dark Mode */
-:host-context([data-theme="dark"]) .filter-pill.active,
-:host-context([data-theme="dark"]) .filter-pill:active:not(:disabled) {
-    box-shadow: inset 3px 3px 7px var(--shadow-dark);
+.count {
+  font-size: 0.85rem;
 }
 
-/* ==========================================================================
-   BLOCK 3: Content Shell & Centered Empty/Calendar Stage
-   ========================================================================== */
-.content-shell {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 420px;
-    border-radius: 22px;
-    padding: 1.25rem;
-    box-sizing: border-box;
-    overflow-x: auto;
-    overflow-y: hidden;
-    transition: opacity 0.18s ease;
-
-    &.is-refetching {
-        opacity: 0.6;
-        pointer-events: none;
-    }
+.table-shell {
+  padding: 0.35rem 0.5rem 0;
+  overflow: hidden;
 }
 
-.state-stage {
-    flex: 1;
-    min-height: 370px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-
-    .empty-state-well {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        max-width: 380px;
-        padding: 2.25rem 2rem;
-        border-radius: 20px;
-
-        .empty-icon-orb {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.1rem;
-            color: var(--text-muted);
-
-            &.calendar-orb {
-                color: var(--status-planned);
-            }
-        }
-
-        h3 {
-            margin: 0 0 0.45rem;
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.02em;
-        }
-
-        p {
-            margin: 0;
-            font-size: 0.83rem;
-            line-height: 1.5;
-            color: var(--text-muted);
-        }
-    }
+.table-scroll {
+  overflow-x: auto;
 }
 
-/* ==========================================================================
-   BLOCK 4: Data Table & Row Styling
-   ========================================================================== */
-.table-scroll-viewport {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: auto;
-    min-width: 820px;
-    padding: 0.25rem;
-}
+.workout-table {
+  width: 100%;
+  min-width: 760px;
+  background: transparent;
 
-.neu-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 0.55rem;
-    text-align: left;
-
-    th {
-        padding: 0 1rem 0.4rem;
-        color: var(--text-muted);
-        font-size: 0.7rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        font-weight: 800;
-
-        &:last-child {
-            text-align: right;
-        }
-    }
-
-    td {
-        padding: 0.8rem 1rem;
-        background: transparent;
-        vertical-align: middle;
-
-        &:first-child {
-            border-top-left-radius: 12px;
-            border-bottom-left-radius: 12px;
-        }
-
-        &:last-child {
-            border-top-right-radius: 12px;
-            border-bottom-right-radius: 12px;
-            text-align: right;
-        }
-    }
-
-    tbody tr {
-        border-radius: 12px;
-        background: transparent;
-        box-shadow: 3px 3px 7px var(--shadow-dark), -2px -2px 6px var(--shadow-light), inset 0 0 0 100px var(--surface-color);
-        animation: rowCascadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        animation-delay: calc(var(--row-index, 0) * 35ms);
-    }
-}
-
-.date-cell strong {
-    display: block;
-    font-size: 0.86rem;
-    color: var(--text-main);
-}
-
-.date-cell .time {
-    font-size: 0.74rem;
-    color: var(--text-muted);
-}
-
-.name-cell {
-    font-weight: 700;
-    font-size: 0.88rem;
-    color: var(--text-main);
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.28rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--text-main);
-
-    .badge-icon {
-        display: inline-flex;
-    }
-
-    &.info .badge-icon {
-        color: var(--status-planned);
-    }
-
-    &.primary .badge-icon {
-        color: var(--status-progress);
-    }
-
-    &.success .badge-icon {
-        color: var(--status-completed);
-    }
-
-    &.neutral .badge-icon {
-        color: var(--status-skipped);
-    }
-
-    &.danger {
-        color: var(--status-overdue);
-        margin-left: 0.4rem;
-
-        .badge-icon {
-            color: var(--status-overdue);
-        }
-    }
-}
-
-.link-tag {
-    display: inline-block;
+  th.mat-mdc-header-cell {
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--text-muted);
-    padding: 0.25rem 0.6rem;
-    border-radius: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mat-sys-on-surface-variant);
+  }
 
-    &.offscript {
-        opacity: 0.65;
-    }
+  td.mat-mdc-cell {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .actions-head {
+    text-align: right;
+  }
 }
 
-.action-group {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
+.table-date {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
 
-    .action-pill {
-        height: 32px;
-        padding: 0 0.85rem;
-        font-size: 0.75rem;
+  strong {
+    font-size: 0.86rem;
+  }
 
-        &.primary {
-            color: var(--accent-color);
-        }
-    }
+  .muted {
+    font-size: 0.76rem;
+  }
 }
 
-/* ==========================================================================
-   BLOCK 5: Dropdown Menu & Pagination Footer
-   ========================================================================== */
-.dropdown-wrapper {
-    position: relative;
+.workout-name {
+  display: block;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--mat-sys-primary);
+    text-decoration: underline;
+  }
 }
 
-.neu-dropdown-menu {
-    position: absolute;
-    top: calc(100% + 0.65rem);
-    right: 0;
-    width: 265px;
-    border-radius: 16px;
-    padding: 0.5rem;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    animation: scaleIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-
-    .menu-item {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        padding: 0.7rem 0.75rem;
-        border: 1px solid transparent;
-        background: transparent;
-        border-radius: 12px;
-        text-align: left;
-        cursor: pointer;
-        transition: background-color 0.18s ease, transform 0.15s ease;
-
-        .menu-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            transition: color 0.18s ease;
-        }
-
-        .text strong {
-            display: block;
-            font-size: 0.83rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .text span {
-            display: block;
-            font-size: 0.73rem;
-            color: var(--text-muted);
-        }
-
-        &:hover {
-            background-color: var(--surface-inset);
-            border-color: var(--inset-border);
-
-            .menu-icon {
-                color: var(--accent-color);
-            }
-        }
-
-        &:active {
-            transform: scale(0.98);
-        }
-    }
+.exercise-count {
+  font-size: 0.76rem;
 }
 
-.pagination-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    padding: 0.25rem 0.25rem 0;
-
-    .page-controls {
-        display: flex;
-        gap: 0.65rem;
-    }
-
-    .page-btn {
-        height: 34px;
-        padding: 0 0.95rem;
-        font-size: 0.78rem;
-    }
+.overdue-extra {
+  margin-left: 0.4rem;
 }
 
-@keyframes rowCascadeIn {
-    0% {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.source-tag {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  background: var(--mat-sys-surface-container-high);
 }
 
-@keyframes scaleIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.96) translateY(-6px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
+.actions-cell {
+  text-align: right;
 }
-/* ==========================================================================
-   Status Transition Error Banner
-   ========================================================================== */
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.is-refetching {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .action-error {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 0.9rem;
-    border-radius: 12px;
-    color: var(--status-overdue);
-    font-size: 0.82rem;
-    font-weight: 600;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-inset-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
 
-    span {
-        flex: 1 1 auto;
-    }
+  span {
+    flex: 1 1 auto;
+  }
 
-    .dismiss {
-        border: none;
-        background: none;
-        color: inherit;
-        display: inline-flex;
-        cursor: pointer;
-        opacity: 0.7;
+  .dismiss {
+    color: inherit;
+  }
+}
 
-        &:hover {
-            opacity: 1;
-        }
-    }
+@media (max-width: 640px) {
+  .filter-row {
+    align-items: flex-start;
+  }
 }

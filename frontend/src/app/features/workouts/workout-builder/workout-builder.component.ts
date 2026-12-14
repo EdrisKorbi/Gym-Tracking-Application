@@ -16,7 +16,14 @@ import { ExerciseCatalogService } from '../../../core/services/exercise-catalog.
 import { ProgramService } from '../../../core/services/program.service';
 import { WorkoutService } from '../../../core/services/workout.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
-import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 interface CatalogGroup {
   group: MuscleGroup;
@@ -40,7 +47,18 @@ const DEFAULT_SESSION_NAME = 'Workout';
 @Component({
   selector: 'app-workout-builder',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent, NeuButtonComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    IconComponent,
+    MatCardModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './workout-builder.component.html',
   styleUrl: './workout-builder.component.scss',
 })
