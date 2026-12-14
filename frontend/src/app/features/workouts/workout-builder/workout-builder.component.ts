@@ -234,9 +234,7 @@ export class WorkoutBuilderComponent implements OnInit {
         weight: 0,
       }));
 
-    if (drafts.length > 0) {
-      this.exercises.set(drafts);
-    }
+    this.exercises.set(drafts);
   }
 
   // ==========================================================================
