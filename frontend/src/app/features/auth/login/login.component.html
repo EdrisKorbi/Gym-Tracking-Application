@@ -1,63 +1,49 @@
-<div class="auth-container">
-  <div class="auth-card neu-raised neu-extrude">
-
-    <div class="brand-header cascade-item delay-1">
-      <div class="logo neu-raised"></div>
-      <h2>Welcome Back</h2>
-      <p class="subtitle">Sign in to your fitness dashboard</p>
+<div class="auth-page">
+  <mat-card class="auth-card" appearance="outlined">
+    <div class="brand-header">
+      <span class="logo">
+        <app-icon name="barbell" [size]="24" [strokeWidth]="2.4" />
+      </span>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in to keep your training on track.</p>
     </div>
 
     @if (errorMessage()) {
-    <div class="alert-banner neu-inset cascade-item">
-      {{ errorMessage() }}
-    </div>
+      <div class="auth-alert" role="alert">{{ errorMessage() }}</div>
     }
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-
-      <div class="form-group cascade-item delay-2">
-        <label for="email">Email Address</label>
-        <input id="email" type="email" formControlName="email" placeholder="name@example.com" class="neu-inset"
-          [class.is-invalid]="isSubmitted() && loginForm.get('email')?.invalid" />
-
-        @if (isSubmitted() && loginForm.get('email')?.invalid) {
-        <div class="error-text">
-          @if (loginForm.get('email')?.hasError('required')) {
-          <small>Email is required.</small>
-          }
-          @if (loginForm.get('email')?.hasError('email')) {
-          <small>Please enter a valid email format.</small>
-          }
-        </div>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+        @if (isSubmitted() && loginForm.get('email')?.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
         }
-      </div>
-
-      <div class="form-group cascade-item delay-3">
-        <label for="password">Password</label>
-        <input id="password" type="password" formControlName="password" placeholder="Enter your password"
-          class="neu-inset" [class.is-invalid]="isSubmitted() && loginForm.get('password')?.invalid" />
-
-        @if (isSubmitted() && loginForm.get('password')?.invalid) {
-        <div class="error-text">
-          @if (loginForm.get('password')?.hasError('required')) {
-          <small>Password is required.</small>
-          }
-        </div>
+        @if (isSubmitted() && loginForm.get('email')?.hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
         }
-      </div>
+      </mat-form-field>
 
-      <button type="submit" class="neu-btn-primary full-width cascade-item delay-4" [disabled]="isLoading()">
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="current-password" />
+        @if (isSubmitted() && loginForm.get('password')?.hasError('required')) {
+          <mat-error>Password is required.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" class="submit-btn" type="submit" [disabled]="isLoading()">
         @if (isLoading()) {
-        <span>Authenticating...</span>
+          <mat-spinner diameter="18" />
+          <span>Signing in…</span>
         } @else {
-        <span>Sign In</span>
+          <span>Sign in</span>
         }
       </button>
-
     </form>
 
-    <div class="auth-footer cascade-item delay-5">
-      <p>Don't have an account? <a routerLink="/register">Register here</a></p>
-    </div>
-  </div>
+    <p class="auth-footer">
+      New here? <a routerLink="/register">Create an account</a>
+    </p>
+  </mat-card>
 </div>

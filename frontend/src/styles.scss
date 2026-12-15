@@ -1,324 +1,288 @@
 /* ==========================================================================
-   BLOCK 1: Light Mode Charte Graphique — Surfaces, Accents & Shadow Physics
+   BLOCK 1: Angular Material 3 Theme (indigo / violet, Inter, light + dark)
    ========================================================================== */
-:root {
-    /* 1. Core Surfaces & Typography */
-    --bg-color: #e6edf5;
-    --surface-color: #e6edf5;
-    --surface-inset: #e0e8f0;
-    --surface-hover: #ebf1f8;
-    --edge-border: rgba(255, 255, 255, 0.4);
-    --inset-border: rgba(163, 177, 198, 0.2);
+@use '@angular/material' as mat;
 
-    --text-main: #1e293b;
-    --text-muted: #64748b;
+html {
+    @include mat.theme((
+        color: (
+            primary: mat.$violet-palette,
+            tertiary: mat.$blue-palette,
+        ),
+        typography: Inter,
+        density: 0,
+    ));
 
-    --shadow-dark: rgba(163, 177, 198, 0.55);
-    --shadow-light: rgba(255, 255, 255, 0.85);
-
-    /* 2. Light Mode Brand & Semantic Status Accents */
-    --accent-color: #3b82f6;
-    --accent-hover: #2563eb;
-
-    --status-planned: #3b82f6;     /* Daylight Blue */
-    --status-progress: #d97706;    /* Warm Amber */
-    --status-completed: #059669;   /* Daylight Emerald */
-    --status-skipped: #64748b;     /* Muted Slate */
-    --status-overdue: #dc2626;     /* Crimson Alert */
-
-    /* 3. 3-Tier Depth Physics (Light Mode) */
-    --neu-outset-lg: 6px 6px 14px var(--shadow-dark),
-        -6px -6px 14px var(--shadow-light);
-    --neu-outset-sm: 3px 3px 7px rgba(163, 177, 198, 0.5),
-        -3px -3px 7px rgba(255, 255, 255, 0.85);
-    --neu-inset-lg: inset 4px 4px 9px var(--shadow-dark),
-        inset -4px -4px 9px var(--shadow-light);
-    --neu-inset-sm: inset 2px 2px 5px rgba(163, 177, 198, 0.55),
-        inset -2px -2px 5px rgba(255, 255, 255, 0.85);
-
-    --neu-border-subtle: 1px solid rgba(255, 255, 255, 0.45);
+    /* Default to the light color scheme. `light-dark()` tokens emitted by
+       Material resolve against this value, and it is flipped by the theme
+       toggle (see BLOCK 2). */
+    color-scheme: light;
 }
 
 /* ==========================================================================
-   BLOCK 2: Dark Mode Charte Graphique — Pure Matte Depth & Nocturnal Palette
+   BLOCK 2: Theme Toggle + Semantic Status Tokens
    ========================================================================== */
-[data-theme="dark"] {
-    /* 1. Identical Background & Surface so boxes never look like glowing patches */
-    --bg-color: #12161f;
-    --surface-color: #12161f;
-    --surface-inset: #0e121a;
-    --surface-hover: #171c28;
-    --edge-border: rgba(255, 255, 255, 0.02);
-    --inset-border: rgba(0, 0, 0, 0.45);
+html[data-theme='dark'] {
+    color-scheme: dark;
+}
 
-    --text-main: #f1f5f9;
-    --text-muted: #64748b;
+:root {
+    /* Brand + semantic status accents. These are plain CSS variables so the
+       theme toggle can swap them without recompiling Material tokens. */
+    --status-upcoming: #2563eb;
+    --status-progress: #d97706;
+    --status-done: #059669;
+    --status-skipped: #64748b;
+    --status-overdue: #dc2626;
 
-    --shadow-dark: rgba(0, 0, 0, 0.7);
-    --shadow-light: rgba(255, 255, 255, 0.02);
+    --app-radius: 16px;
+    --app-gap: 1.25rem;
+    --app-max-width: 1240px;
+}
 
-    /* 2. Dark Mode Exclusive Colors (Indigo / Cyan / Violet — No Green, No Glow) */
-    --accent-color: #6366f1;       /* Deep Indigo */
-    --accent-hover: #818cf8;
-
-    --status-planned: #818cf8;     /* Soft Periwinkle Indigo */
-    --status-progress: #38bdf8;    /* Crisp Ice Cyan */
-    --status-completed: #a78bfa;   /* Royal Amethyst Violet (Replaces Green) */
-    --status-skipped: #64748b;     /* Muted Slate */
-    --status-overdue: #f43f5e;     /* Muted Rose */
-
-    /* 3. 3-Tier Depth Physics (Dark Mode — Zero Bottom-Right Inner Light Haze) */
-    --neu-outset-lg: 6px 6px 14px var(--shadow-dark),
-        -3px -3px 8px var(--shadow-light);
-    --neu-outset-sm: 3px 3px 7px var(--shadow-dark),
-        -2px -2px 5px var(--shadow-light);
-    --neu-inset-lg: inset 4px 4px 9px var(--shadow-dark);
-    --neu-inset-sm: inset 3px 3px 6px var(--shadow-dark);
-
-    /* Transparent border in Dark Mode removes the artificial white outline around boxes */
-    --neu-border-subtle: 1px solid transparent;
+html[data-theme='dark'] {
+    --status-upcoming: #818cf8;
+    --status-progress: #fbbf24;
+    --status-done: #34d399;
+    --status-skipped: #94a3b8;
+    --status-overdue: #f87171;
 }
 
 /* ==========================================================================
    BLOCK 3: Base Reset & Document Defaults
    ========================================================================== */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
 body {
     margin: 0;
-    padding: 0;
-    background-color: var(--bg-color);
-    color: var(--text-main);
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100vh;
+    background-color: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-body-medium);
+    font-family: 'Inter', var(--mat-sys-plain-family, system-ui), sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    font-family: 'Inter', var(--mat-sys-brand-family, system-ui), sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--mat-sys-on-surface);
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--mat-sys-primary);
 }
 
 /* ==========================================================================
-   BLOCK 4: Core Neumorphic Utility Classes
+   BLOCK 4: Shared Layout & Content Primitives
    ========================================================================== */
-/* 1. Convex (Raised) */
-.neu-raised {
-    background: var(--surface-color);
-    border-radius: 16px;
-    border: 1px solid var(--edge-border);
-    box-shadow:
-        6px 6px 14px var(--shadow-dark),
-        -5px -5px 12px var(--shadow-light);
-    transition: transform 0.2s ease, border-color 0.2s ease;
+.page {
+    max-width: var(--app-max-width);
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-gap);
 }
 
-/* 2. Concave (Pressed/Inset) */
-.neu-inset {
-    background: var(--surface-inset);
-    border-radius: 12px;
-    border: 1px solid var(--inset-border);
-    box-shadow:
-        inset 4px 4px 8px var(--shadow-dark),
-        inset -2px -2px 5px var(--shadow-light);
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.25rem;
+
+    .eyebrow {
+        margin: 0 0 0.25rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--mat-sys-primary);
+    }
+
+    h1 {
+        font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem);
+        font-weight: 800;
+    }
+
+    .subtitle {
+        margin-top: 0.35rem;
+        color: var(--mat-sys-on-surface-variant);
+        font-size: 0.95rem;
+        max-width: 60ch;
+    }
 }
 
-/* Remove the bottom-right inner light haze in Dark Mode */
-[data-theme="dark"] .neu-inset {
-    box-shadow: inset 3px 3px 7px var(--shadow-dark);
+.page-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
 }
 
-/* 3. Primary Accent Button */
-.neu-btn-primary {
-    background: var(--accent-color);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 10px 20px;
-    border-radius: 999px;
-    font-size: 0.82rem;
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.25rem;
+
+    h2 {
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .section-hint {
+        color: var(--mat-sys-on-surface-variant);
+        font-size: 0.85rem;
+    }
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.muted {
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.strong {
     font-weight: 700;
-    cursor: pointer;
-    box-shadow:
-        4px 4px 10px var(--shadow-dark),
-        -3px -3px 8px var(--shadow-light);
-    transition: background-color 0.2s ease, transform 0.15s ease;
+}
 
-    &:hover {
-        background: var(--accent-hover);
-    }
-
-    &:active {
-        transform: scale(0.98);
-    }
+/* Soft surface card used for content blocks that are not themselves
+   Material components. */
+.surface-card {
+    background: var(--mat-sys-surface-container-low);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--app-radius);
+    padding: 1.25rem 1.4rem;
 }
 
 /* ==========================================================================
-   BLOCK 5: 3D Neumorphic Animation Engine
+   BLOCK 5: Status Chips Shared Across Screens
    ========================================================================== */
-.neu-extrude {
-    animation: surfaceExtrude 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    transform-origin: center center;
-}
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--status-color, var(--mat-sys-primary)) 14%, transparent);
+    color: var(--status-color, var(--mat-sys-primary));
+    border: 1px solid color-mix(in srgb, var(--status-color, var(--mat-sys-primary)) 30%, transparent);
 
-@keyframes surfaceExtrude {
-    0% {
-        opacity: 0;
-        transform: perspective(900px) rotateX(8deg) translateY(10px) scale(0.96);
-        box-shadow: 0 0 0 var(--shadow-dark), 0 0 0 var(--shadow-light);
+    &::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
     }
 
-    100% {
-        opacity: 1;
-        transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
-        box-shadow:
-            8px 8px 18px var(--shadow-dark),
-            -6px -6px 14px var(--shadow-light);
-    }
-}
-
-.cascade-item {
-    opacity: 0;
-    animation: cascadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes cascadeSlide {
-    0% {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.delay-1 { animation-delay: 0.06s; }
-.delay-2 { animation-delay: 0.12s; }
-.delay-3 { animation-delay: 0.18s; }
-.delay-4 { animation-delay: 0.24s; }
-.delay-5 { animation-delay: 0.30s; }
-
-.tab-view-animate {
-    animation: tabSwitchFade 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes tabSwitchFade {
-    0% {
-        opacity: 0.4;
-        transform: translateY(4px) scale(0.995);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    &.status-upcoming { --status-color: var(--status-upcoming); }
+    &.status-in-progress { --status-color: var(--status-progress); }
+    &.status-completed { --status-color: var(--status-done); }
+    &.status-skipped { --status-color: var(--status-skipped); }
+    &.status-overdue { --status-color: var(--status-overdue); }
 }
 
 /* ==========================================================================
-   BLOCK 6: Zero-Bleed Browser Autofill Override & View Transitions
+   BLOCK 6: Empty / Loading States
+   ========================================================================== */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.6rem;
+    padding: 3rem 1.5rem;
+    border-radius: var(--app-radius);
+    border: 1px dashed var(--mat-sys-outline-variant);
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--mat-sys-surface-container-lowest);
+
+    h3 {
+        font-size: 1.05rem;
+        color: var(--mat-sys-on-surface);
+    }
+
+    p {
+        max-width: 44ch;
+        font-size: 0.9rem;
+    }
+}
+
+.center-spinner {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 0;
+}
+
+/* ==========================================================================
+   BLOCK 7: Autofill + View Transitions Polish
    ========================================================================== */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
-input:-internal-autofill-selected,
-input:-internal-autofill-previewed {
-    -webkit-text-fill-color: var(--text-main) !important;
-    caret-color: var(--text-main) !important;
-    border: none !important;
-    outline: none !important;
-    -webkit-box-shadow:
-        0 0 0 2px var(--surface-color),
-        inset 4px 4px 8px var(--shadow-dark),
-        inset -3px -3px 7px var(--shadow-light),
-        inset 0 0 0 1000px var(--surface-inset) !important;
-    box-shadow:
-        0 0 0 2px var(--surface-color),
-        inset 4px 4px 8px var(--shadow-dark),
-        inset -3px -3px 7px var(--shadow-light),
-        inset 0 0 0 1000px var(--surface-inset) !important;
-    transition: background-color 600000s 0s, color 600000s 0s !important;
-}
-
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-    -webkit-text-fill-color: var(--text-main) !important;
-    caret-color: var(--text-main) !important;
-    border: none !important;
-    outline: none !important;
-    -webkit-box-shadow:
-        0 0 0 2px var(--accent-color),
-        inset 4px 4px 8px var(--shadow-dark),
-        inset -3px -3px 7px var(--shadow-light),
-        inset 0 0 0 1000px var(--surface-inset) !important;
-    box-shadow:
-        0 0 0 2px var(--accent-color),
-        inset 4px 4px 8px var(--shadow-dark),
-        inset -3px -3px 7px var(--shadow-light),
-        inset 0 0 0 1000px var(--surface-inset) !important;
-    transition: background-color 600000s 0s, color 600000s 0.0s !important;
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--mat-sys-on-surface);
+    caret-color: var(--mat-sys-on-surface);
+    transition: background-color 9999s ease-out;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 0.35s;
+    animation-duration: 0.3s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================
-   BLOCK 7: Global Sculpted Header Plate & Tactile Control Pills
+   BLOCK 8: Material Density + Full-Width Form Defaults
    ========================================================================== */
-.neu-header-plate {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.15rem 1.5rem;
-    border-radius: 20px;
-    background: var(--surface-color);
-    box-shadow: var(--neu-outset-lg);
-    border: var(--neu-border-subtle);
-    margin-bottom: 1.5rem;
+mat-form-field {
+    width: 100%;
 }
 
-.neu-header-plate .title-block h1 {
-    margin: 0 0 0.2rem 0;
-    font-size: 1.45rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text-main);
-}
-
-.neu-header-plate .title-block p {
-    margin: 0;
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--text-muted);
-}
-
-.neu-control-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1.1rem;
-    border-radius: 999px;
-    border: var(--neu-border-subtle);
-    background: var(--surface-color);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
-    box-shadow: var(--neu-outset-sm);
-    transition: box-shadow 0.2s ease, transform 0.15s ease, color 0.2s ease, background-color 0.2s ease;
-
-    &:hover:not(.active):not(:disabled) {
-        color: var(--text-main);
-        transform: translateY(-1px);
-    }
-
-    &.active,
-    &:active:not(:disabled) {
-        background: var(--surface-inset);
-        color: var(--text-main);
-        box-shadow: var(--neu-inset-sm);
-        border-color: var(--inset-border);
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
+mat-toolbar.mat-toolbar {
+    --mat-toolbar-container-background-color: var(--mat-sys-surface);
 }

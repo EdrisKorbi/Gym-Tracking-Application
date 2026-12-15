@@ -14,7 +14,13 @@ import {
 } from '../../../core/models/program.model';
 import { CatalogExercise, MuscleGroup } from '../../../core/models/exercise-catalog.model';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
-import { NeuButtonComponent } from '../../../shared/ui/neu-button/neu-button.component';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // ==========================================================================
 // BLOCK 1: Client-Side Draft Tree
@@ -71,7 +77,17 @@ const MUSCLE_GROUP_ORDER: readonly MuscleGroup[] = [
 @Component({
     selector: 'app-program-builder',
     standalone: true,
-    imports: [CommonModule, RouterModule, IconComponent, NeuButtonComponent],
+    imports: [
+        CommonModule,
+        RouterModule,
+        IconComponent,
+        MatCardModule,
+        MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatCheckboxModule,
+        MatProgressSpinnerModule
+    ],
     templateUrl: './program-builder.component.html',
     styleUrls: ['./program-builder.component.scss']
 })
@@ -161,11 +177,11 @@ export class ProgramBuilderComponent implements OnInit {
             errors.push('Program name is required.');
         }
         if (this.phases().length === 0) {
-            errors.push('Add at least one phase.');
+            errors.push('Add at least one stage.');
         }
 
         this.phases().forEach((phase, phaseIndex) => {
-            const phaseLabel = `Phase ${phaseIndex + 1}`;
+            const phaseLabel = `Stage ${phaseIndex + 1}`;
             if (!phase.name.trim()) {
                 errors.push(`${phaseLabel}: name is required.`);
             }
@@ -238,7 +254,7 @@ export class ProgramBuilderComponent implements OnInit {
                 next: response => this.hydrateFromResponse(response.data),
                 error: (error: HttpErrorResponse) => {
                     this.loadError.set(
-                        error.error?.message ?? 'Failed to load this program blueprint.'
+                        error.error?.message ?? 'Failed to load this program.'
                     );
                 }
             });
@@ -298,7 +314,7 @@ export class ProgramBuilderComponent implements OnInit {
         return [
             {
                 uid: this.newUid(),
-                name: 'Phase 1',
+                name: 'Stage 1',
                 expanded: true,
                 routines: [
                     {
@@ -340,7 +356,7 @@ export class ProgramBuilderComponent implements OnInit {
             ...phases,
             {
                 uid: phaseUid,
-                name: `Phase ${phases.length + 1}`,
+                name: `Stage ${phases.length + 1}`,
                 expanded: true,
                 routines: [
                     {
@@ -641,7 +657,7 @@ export class ProgramBuilderComponent implements OnInit {
             },
             error: (error: HttpErrorResponse) => {
                 this.saveError.set(
-                    error.error?.message ?? 'Failed to save the program blueprint.'
+                    error.error?.message ?? 'Failed to save this program.'
                 );
             }
         });

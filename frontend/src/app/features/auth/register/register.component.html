@@ -1,64 +1,68 @@
-<div class="auth-container">
-    <div class="auth-card neu-raised neu-extrude">
-
-        <div class="brand-header cascade-item delay-1">
-            <div class="logo neu-raised"></div>
-            <h2>Create Account</h2>
-            <p class="subtitle">Join the fitness dashboard</p>
-        </div>
-
-        @if (errorMessage()) {
-        <div class="alert-banner neu-inset cascade-item">
-            {{ errorMessage() }}
-        </div>
-        }
-
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-
-            <div class="form-row cascade-item delay-2">
-                <div class="form-group half-width">
-                    <label for="firstName">First Name</label>
-                    <input id="firstName" type="text" formControlName="firstName" placeholder="John" class="neu-inset"
-                        [class.is-invalid]="isSubmitted() && registerForm.get('firstName')?.invalid" />
-                </div>
-
-                <div class="form-group half-width">
-                    <label for="lastName">Last Name</label>
-                    <input id="lastName" type="text" formControlName="lastName" placeholder="Doe" class="neu-inset"
-                        [class.is-invalid]="isSubmitted() && registerForm.get('lastName')?.invalid" />
-                </div>
-            </div>
-
-            <div class="form-group cascade-item delay-3">
-                <label for="email">Email Address</label>
-                <input id="email" type="email" formControlName="email" placeholder="name@example.com" class="neu-inset"
-                    [class.is-invalid]="isSubmitted() && registerForm.get('email')?.invalid" />
-                @if (isSubmitted() && registerForm.get('email')?.invalid) {
-                <div class="error-text"><small>Valid email is required.</small></div>
-                }
-            </div>
-
-            <div class="form-group cascade-item delay-4">
-                <label for="password">Password</label>
-                <input id="password" type="password" formControlName="password" placeholder="At least 8 characters"
-                    class="neu-inset" [class.is-invalid]="isSubmitted() && registerForm.get('password')?.invalid" />
-                @if (isSubmitted() && registerForm.get('password')?.invalid) {
-                <div class="error-text"><small>Password must be at least 8 characters long.</small></div>
-                }
-            </div>
-
-            <button type="submit" class="neu-btn-primary full-width cascade-item delay-5" [disabled]="isLoading()">
-                @if (isLoading()) {
-                <span>Creating Account...</span>
-                } @else {
-                <span>Register</span>
-                }
-            </button>
-
-        </form>
-
-        <div class="auth-footer cascade-item delay-5">
-            <p>Already have an account? <a routerLink="/login">Sign in here</a></p>
-        </div>
+<div class="auth-page">
+  <mat-card class="auth-card" appearance="outlined">
+    <div class="brand-header">
+      <span class="logo">
+        <app-icon name="barbell" [size]="24" [strokeWidth]="2.4" />
+      </span>
+      <h1>Create your account</h1>
+      <p class="subtitle">Start following a plan in minutes.</p>
     </div>
+
+    @if (errorMessage()) {
+      <div class="auth-alert" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="name-row">
+        <mat-form-field appearance="outline">
+          <mat-label>First name</mat-label>
+          <input matInput type="text" formControlName="firstName" autocomplete="given-name" />
+          @if (isSubmitted() && registerForm.get('firstName')?.invalid) {
+            <mat-error>First name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Last name</mat-label>
+          <input matInput type="text" formControlName="lastName" autocomplete="family-name" />
+          @if (isSubmitted() && registerForm.get('lastName')?.invalid) {
+            <mat-error>Last name is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+        @if (isSubmitted() && registerForm.get('email')?.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
+        }
+        @if (isSubmitted() && registerForm.get('email')?.hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="new-password" />
+        <mat-hint>At least 8 characters</mat-hint>
+        @if (isSubmitted() && registerForm.get('password')?.invalid) {
+          <mat-error>Password must be at least 8 characters.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" class="submit-btn" type="submit" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <mat-spinner diameter="18" />
+          <span>Creating account…</span>
+        } @else {
+          <span>Create account</span>
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </mat-card>
 </div>

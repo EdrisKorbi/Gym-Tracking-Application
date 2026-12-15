@@ -1,0 +1,84 @@
+<div class="calendar">
+  <div class="calendar-toolbar">
+    <div class="calendar-title">
+      <h2>{{ monthLabel() }}</h2>
+      <span class="muted">{{ monthWorkoutCount() }} workout(s) this month</span>
+    </div>
+
+    <div class="calendar-nav">
+      <button mat-icon-button type="button" (click)="prevMonth()" aria-label="Previous month">
+        <app-icon name="arrow-left" [size]="18" [strokeWidth]="2.2" />
+      </button>
+      <button mat-stroked-button type="button" (click)="goToday()">Today</button>
+      <button mat-icon-button type="button" class="next-btn" (click)="nextMonth()" aria-label="Next month">
+        <app-icon name="arrow-left" [size]="18" [strokeWidth]="2.2" />
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="center-spinner">
+      <mat-spinner diameter="34" />
+    </div>
+  } @else {
+    <div class="month-grid" role="grid" [attr.aria-label]="monthLabel() + ' calendar'">
+      @for (label of weekdays; track label) {
+        <div class="weekday" aria-hidden="true">{{ label }}</div>
+      }
+
+      @for (day of days(); track day.key) {
+        <div
+          class="day-cell"
+          [class.outside]="!day.inMonth"
+          [class.today]="day.isToday"
+          [class.has-events]="day.workouts.length > 0"
+        >
+          <span class="day-number">{{ day.date.getDate() }}</span>
+
+          <div class="day-events">
+            @for (workout of day.workouts.slice(0, 3); track workout.id) {
+              <a
+                class="event"
+                [ngClass]="statusClass(workout.status)"
+                [routerLink]="['/workouts', workout.id]"
+                [attr.title]="workout.name + ' — ' + statusLabel(workout.status)"
+              >
+                <span class="event-dot"></span>
+                <span class="event-name">{{ workout.name }}</span>
+              </a>
+            }
+            @if (day.workouts.length > 3) {
+              <span class="more-events">+{{ day.workouts.length - 3 }} more</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="agenda">
+      <h3>{{ monthLabel() }} schedule</h3>
+      @if (agendaDays().length === 0) {
+        <div class="empty-state">
+          <app-icon name="planned" [size]="28" [strokeWidth]="1.8" />
+          <h3>No workouts this month</h3>
+          <p>Use the arrows to browse, or create a new workout.</p>
+        </div>
+      } @else {
+        @for (day of agendaDays(); track day.key) {
+          <div class="agenda-day">
+            <span class="agenda-date">{{ day.date | date: 'EEEE, MMM d' }}</span>
+            @for (workout of day.workouts; track workout.id) {
+              <a class="agenda-event" [routerLink]="['/workouts', workout.id]">
+                <span class="status-chip" [ngClass]="statusClass(workout.status)">
+                  {{ statusLabel(workout.status) }}
+                </span>
+                <span class="agenda-name">{{ workout.name }}</span>
+                <span class="muted">{{ workout.date | date: 'h:mm a' }}</span>
+              </a>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

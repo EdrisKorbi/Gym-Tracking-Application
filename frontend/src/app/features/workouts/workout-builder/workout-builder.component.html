@@ -1,283 +1,414 @@
-<div class="builder-container">
-
-    <!-- ==========================================================================
-         BLOCK 1: Sculpted Builder Console Header & Live Volume Readout
-         ========================================================================== -->
-    <header class="builder-header neu-raised">
-        <div class="header-top-row">
-            <div class="header-identity">
-                <app-neu-button variant="icon" routerLink="/workouts" title="Back to Training Log">
-                    <app-icon name="arrow-left" [size]="18" [strokeWidth]="2.2" />
-                </app-neu-button>
-
-                <div class="title-block">
-                    <h1>Session Architect</h1>
-                    <p>Configure movement prescriptions, ghost targets, and execution order.</p>
-                </div>
-            </div>
-
-            <div class="header-actions">
-                <app-neu-button variant="secondary" [disabled]="!isFormValid() || isSubmitting()"
-                    (clicked)="submitWorkout('PLANNED')">
-                    <app-icon name="planned" [size]="15" />
-                    <span>Schedule Session</span>
-                </app-neu-button>
-
-                <app-neu-button variant="primary" [loading]="isSubmitting()" [disabled]="!isFormValid()"
-                    (clicked)="submitWorkout('IN_PROGRESS')">
-                    <app-icon name="in-progress" [size]="16" />
-                    <span>Start Session Now</span>
-                </app-neu-button>
-            </div>
-        </div>
-
-        <!-- Recessed Telemetry Summary Bar -->
-        <div class="telemetry-bar neu-inset">
-            <div class="telemetry-item">
-                <span class="label">Creation Mode</span>
-                <strong class="value mode-tag">
-                    @switch (creationMode()) {
-                    @case ('routine') { Routine Blueprint }
-                    @case ('adhoc') { Phase Ad-Hoc }
-                    @case ('offscript') { Off-Script Blank }
-                    }
-                </strong>
-            </div>
-
-            <div class="telemetry-divider"></div>
-
-            <div class="telemetry-item">
-                <span class="label">Movements</span>
-                <strong class="value tabular">{{ exercises().length }}</strong>
-            </div>
-
-            <div class="telemetry-divider"></div>
-
-            <div class="telemetry-item">
-                <span class="label">Total Sets</span>
-                <strong class="value tabular">{{ totalSetsCount() }} sets</strong>
-            </div>
-
-            <div class="telemetry-divider"></div>
-
-            <div class="telemetry-item">
-                <span class="label">Projected Ghost Volume</span>
-                <strong class="value tabular">{{ projectedVolume() | number }} kg</strong>
-            </div>
-        </div>
-    </header>
-
-    @if (errorMessage()) {
-    <div class="error-banner neu-inset">
-        <app-icon name="overdue" [size]="16" />
-        <span>{{ errorMessage() }}</span>
-        <button type="button" class="dismiss-btn" (click)="errorMessage.set(null)">
-            <app-icon name="close" [size]="14" />
-        </button>
-    </div>
-    }
-
-    <!-- ==========================================================================
-         BLOCK 2: Session Mode & Identity Deck
-         ========================================================================== -->
-    <div class="config-grid">
-
-        <!-- Left Card: 3-Mode Tactile Selector -->
-        <section class="config-card neu-raised">
-            <div class="card-head">
-                <h2>1. Session Origin</h2>
-                <span>Select how this workout links to your training history</span>
-            </div>
-
-            <div class="mode-selector-stack">
-                <button type="button" class="mode-tile" [class.active]="creationMode() === 'routine'"
-                    (click)="setCreationMode('routine')">
-                    <span class="mode-icon neu-inset">
-                        <app-icon name="routine" [size]="18" />
-                    </span>
-                    <div class="mode-text">
-                        <strong>From a routine</strong>
-                        <span>Load a structured template with preset targets</span>
-                    </div>
-                </button>
-
-                <button type="button" class="mode-tile" [class.active]="creationMode() === 'adhoc'"
-                    (click)="setCreationMode('adhoc')">
-                    <span class="mode-icon neu-inset">
-                        <app-icon name="adhoc" [size]="18" />
-                    </span>
-                    <div class="mode-text">
-                        <strong>Ad-hoc in active phase</strong>
-                        <span>Extra session tracked inside your current block</span>
-                    </div>
-                </button>
-
-                <button type="button" class="mode-tile" [class.active]="creationMode() === 'offscript'"
-                    (click)="setCreationMode('offscript')">
-                    <span class="mode-icon neu-inset">
-                        <app-icon name="offscript" [size]="18" />
-                    </span>
-                    <div class="mode-text">
-                        <strong>Off-script session</strong>
-                        <span>Unlinked freestyle session with custom movements</span>
-                    </div>
-                </button>
-            </div>
-        </section>
-
-        <!-- Right Card: Session Parameters & Blueprint Loader -->
-        <section class="config-card neu-raised">
-            <div class="card-head">
-                <h2>2. Session Parameters</h2>
-                <span>Define session title, timestamp, and template source</span>
-            </div>
-
-            <div class="form-fields">
-                <div class="field-group">
-                    <label for="session-name-input">Session Title</label>
-                    <div class="input-well neu-inset">
-                        <input id="session-name-input" type="text" placeholder="e.g., Heavy Lower Body A"
-                            [value]="sessionName()" (input)="sessionName.set($any($event.target).value)" />
-                    </div>
-                </div>
-
-                <div class="field-group">
-                    <label for="session-date-input">Scheduled Date & Time</label>
-                    <div class="input-well neu-inset">
-                        <input id="session-date-input" type="datetime-local" [value]="sessionDate()"
-                            (input)="sessionDate.set($any($event.target).value)" />
-                    </div>
-                </div>
-
-                <!-- Dynamic Mode Context Box (Fixed Min-Height Prevents Rebound) -->
-                <div class="mode-context-well neu-inset">
-                    @if (creationMode() === 'routine') {
-                    <span class="context-label">Select Blueprint Preset</span>
-                    <div class="blueprint-pills">
-                        @for (bp of routineBlueprints; track bp.id) {
-                        <button type="button" class="tactile-pill" [class.active]="selectedBlueprintId() === bp.id"
-                            (click)="applyBlueprint(bp)">
-                            <app-icon name="routine" [size]="13" />
-                            <span>{{ bp.name }}</span>
-                        </button>
-                        }
-                    </div>
-                    } @else if (creationMode() === 'adhoc') {
-                    <span class="context-label">Active Block Link</span>
-                    <p class="context-note">
-                        This session will be logged as an <strong>Ad-Hoc Phase Workout</strong> so its volume
-                        contributes to your weekly KPI reports without altering your core routine blueprint.
-                    </p>
-                    } @else {
-                    <span class="context-label">Freestyle Mode</span>
-                    <p class="context-note">
-                        Standalone <strong>Off-Script Session</strong>. Build your movement list from the quick-insert
-                        barbell catalog below or add custom exercises.
-                    </p>
-                    }
-                </div>
-            </div>
-        </section>
+<div class="page builder">
+  <header class="page-header">
+    <div class="header-identity">
+      <button mat-icon-button type="button" routerLink="/workouts" aria-label="Back to workouts">
+        <app-icon name="arrow-left" [size]="20" [strokeWidth]="2.2" />
+      </button>
+      <div>
+        <p class="eyebrow">New workout</p>
+        <h1>Build your session</h1>
+        <p class="subtitle">Add exercises, then start now or save it for later.</p>
+      </div>
     </div>
 
-    <!-- ==========================================================================
-         BLOCK 3: Exercise Prescription Matrix & Quick-Insert Barbell Catalog
-         ========================================================================== -->
-    <section class="prescription-card neu-raised">
-        <div class="prescription-header">
-            <div>
-                <h2>3. Movement Prescription Matrix</h2>
-                <p>Target sets, reps, and weights become your Ghost Values during live execution.</p>
+    <div class="page-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="!isFormValid() || isSubmitting()"
+        (click)="submitWorkout('PLANNED')"
+      >
+        <app-icon name="planned" [size]="16" [strokeWidth]="2.2" />
+        <span>Save for later</span>
+      </button>
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="!isFormValid() || isSubmitting()"
+        (click)="submitWorkout('IN_PROGRESS')"
+      >
+        @if (isSubmitting()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          <app-icon name="in-progress" [size]="16" [strokeWidth]="2.4" />
+        }
+        <span>Start workout</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="summary-row">
+    <span class="summary-chip"><strong>{{ exercises().length }}</strong> exercises</span>
+    <span class="summary-chip"><strong>{{ totalSetsCount() }}</strong> sets</span>
+    <span class="summary-chip"><strong>{{ projectedVolume() | number }}</strong> kg total</span>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <app-icon name="overdue" [size]="16" [strokeWidth]="2.2" />
+      <span>{{ errorMessage() }}</span>
+      <button type="button" mat-icon-button (click)="errorMessage.set(null)" aria-label="Dismiss error">
+        <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
+      </button>
+    </div>
+  }
+
+  <!-- Start from -->
+  <mat-card class="section-card" appearance="outlined">
+    <mat-card-content>
+      <div class="section-head">
+        <div>
+          <h2>Start from</h2>
+          <p class="muted">Pick a blank session or load a day from one of your programs.</p>
+        </div>
+      </div>
+
+      <mat-button-toggle-group
+        class="start-toggle"
+        [value]="startMode()"
+        (change)="setStartMode($any($event.value))"
+        aria-label="Choose how to start"
+      >
+        <mat-button-toggle value="empty">
+          <app-icon name="plus" [size]="15" [strokeWidth]="2.4" />
+          <span>Empty workout</span>
+        </mat-button-toggle>
+        <mat-button-toggle value="routine">
+          <app-icon name="routine" [size]="15" [strokeWidth]="2.2" />
+          <span>From a program day</span>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (startMode() === 'routine') {
+        <div class="routine-picker">
+          @if (programsError()) {
+            <p class="picker-state error">{{ programsError() }}</p>
+          } @else if (programsLoading()) {
+            <p class="picker-state">Loading your programs…</p>
+          } @else if (programs().length === 0) {
+            <p class="picker-state">
+              You don't have any programs yet.
+              <a routerLink="/programs/builder">Create a program</a> to start from a day.
+            </p>
+          } @else {
+            <div class="routine-fields">
+              <mat-form-field appearance="outline">
+                <mat-label>Program</mat-label>
+                <mat-select [value]="selectedProgramId() ?? ''" (selectionChange)="selectProgram($event.value || '')">
+                  <mat-option value="">Select a program…</mat-option>
+                  @for (program of programs(); track program.id) {
+                    <mat-option [value]="program.id">{{ program.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Stage</mat-label>
+                <mat-select
+                  [value]="selectedPhaseId() ?? ''"
+                  [disabled]="!selectedProgramId()"
+                  (selectionChange)="selectPhase($event.value || '')"
+                >
+                  <mat-option value="">Select a stage…</mat-option>
+                  @for (phase of programPhases(); track phase.id) {
+                    <mat-option [value]="phase.id">{{ phase.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Day</mat-label>
+                <mat-select
+                  [value]="selectedRoutineId() ?? ''"
+                  [disabled]="!selectedPhaseId()"
+                  (selectionChange)="selectRoutine($event.value || '')"
+                >
+                  <mat-option value="">Select a day…</mat-option>
+                  @for (routine of phaseRoutines(); track routine.id) {
+                    <mat-option [value]="routine.id">Day {{ routine.dayNumber }} — {{ routine.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
             </div>
 
-            <app-neu-button variant="secondary" (clicked)="addBlankExercise()">
-                <app-icon name="plus" [size]="15" [strokeWidth]="2.4" />
-                <span>Add Custom Row</span>
-            </app-neu-button>
-        </div>
-
-        <!-- Quick-Insert Compound Lift Bar -->
-        <div class="quick-catalog-bar">
-            <span class="catalog-label">Quick Insert:</span>
-            @for (item of quickCatalog(); track item.name) {
-            <button type="button" class="tactile-pill" (click)="addQuickExercise(item)">
-                <app-icon name="plus" [size]="12" [strokeWidth]="2.5" />
-                <span>{{ item.name }}</span>
-            </button>
+            @if (selectedRoutine(); as routine) {
+              <p class="routine-loaded">
+                <app-icon name="completed" [size]="15" [strokeWidth]="2.4" />
+                <span>
+                  Loaded <strong>{{ routine.routineExercises.length }}</strong> exercises from
+                  <strong>{{ routine.name }}</strong>. Edit anything below.
+                </span>
+              </p>
             }
+          }
         </div>
+      }
+    </mat-card-content>
+  </mat-card>
 
-        <!-- Recessed Exercise Rows Well -->
-        <div class="exercises-well neu-inset">
-            <div class="matrix-columns-head">
-                <span class="col-order">Order</span>
-                <span class="col-name">Movement Name</span>
-                <span class="col-num">Target Sets</span>
-                <span class="col-num">Ghost Reps</span>
-                <span class="col-num">Ghost Weight (kg)</span>
-                <span class="col-actions">Sequence</span>
-            </div>
+  <!-- Session details -->
+  <mat-card class="section-card" appearance="outlined">
+    <mat-card-content>
+      <div class="section-head">
+        <div>
+          <h2>Session details</h2>
+          <p class="muted">Give this workout a clear name and pick when it happens.</p>
+        </div>
+      </div>
 
-            <div class="exercise-rows">
-                @for (ex of exercises(); track ex.uid; let i = $index) {
-                <div class="exercise-row">
-                    <!-- Exercise Order Badge -->
-                    <div class="col-order">
-                        <span class="order-badge neu-inset">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
-                    </div>
+      <div class="detail-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Workout name</mat-label>
+          <input
+            matInput
+            type="text"
+            placeholder="e.g. Push day"
+            [value]="sessionName()"
+            (input)="sessionName.set($any($event.target).value)"
+          />
+        </mat-form-field>
 
-                    <!-- Exercise Name Input -->
-                    <div class="col-name">
-                        <div class="input-well neu-inset">
-                            <input type="text" placeholder="Enter movement name..." [value]="ex.name"
-                                (input)="updateExerciseName(ex.uid, $any($event.target).value)" />
-                        </div>
-                    </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Date &amp; time</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            [value]="sessionDate()"
+            (input)="sessionDate.set($any($event.target).value)"
+          />
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
 
-                    <!-- Sets Input -->
-                    <div class="col-num">
-                        <div class="input-well neu-inset">
-                            <input type="number" min="1" max="20" [value]="ex.sets"
-                                (input)="updateExerciseNumber(ex.uid, 'sets', $any($event.target).value)" />
-                        </div>
-                    </div>
+  <!-- Exercises -->
+  <mat-card class="section-card exercises-card" appearance="outlined">
+    <mat-card-content>
+      <div class="section-head">
+        <div>
+          <h2>Exercises</h2>
+          <p class="muted">Tap a lift to add it, then adjust sets, reps, and weight.</p>
+        </div>
+        <button mat-flat-button color="primary" type="button" (click)="openPicker()">
+          <app-icon name="plus" [size]="16" [strokeWidth]="2.5" />
+          <span>Add exercise</span>
+        </button>
+      </div>
 
-                    <!-- Reps Input -->
-                    <div class="col-num">
-                        <div class="input-well neu-inset">
-                            <input type="number" min="1" max="100" [value]="ex.reps"
-                                (input)="updateExerciseNumber(ex.uid, 'reps', $any($event.target).value)" />
-                        </div>
-                    </div>
+      @if (quickPicks().length > 0) {
+        <div class="quick-chips">
+          <span class="quick-label">Quick add</span>
+          <div class="quick-items">
+            @for (item of quickPicks(); track item.id) {
+              <button
+                mat-stroked-button
+                type="button"
+                class="quick-chip"
+                (click)="addQuickExercise(item)"
+                [attr.title]="item.muscleGroup + ' · ' + item.equipment"
+              >
+                <app-icon name="plus" [size]="12" [strokeWidth]="2.6" />
+                <span>{{ item.name }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
 
-                    <!-- Weight Input -->
-                    <div class="col-num">
-                        <div class="input-well neu-inset">
-                            <input type="number" min="0" step="2.5" [value]="ex.weight"
-                                (input)="updateExerciseNumber(ex.uid, 'weight', $any($event.target).value)" />
-                        </div>
-                    </div>
+      <!-- Exercise picker -->
+      @if (pickerOpen()) {
+        <div class="picker-panel">
+          <div class="picker-head">
+            <strong>{{ pickerReplaceUid() ? 'Replace exercise' : 'Add exercise' }}</strong>
+            <button mat-icon-button type="button" (click)="closePicker()" aria-label="Close picker">
+              <app-icon name="close" [size]="16" [strokeWidth]="2.4" />
+            </button>
+          </div>
 
-                    <!-- Sequence Up/Down & Delete Controls -->
-                    <div class="col-actions">
-                        <button type="button" class="icon-ctrl-btn" [disabled]="i === 0" (click)="moveExercise(i, -1)"
-                            title="Move up">
-                            <app-icon name="arrow-up" [size]="13" [strokeWidth]="2.4" />
-                        </button>
+          <mat-form-field appearance="outline" class="picker-search" subscriptSizing="dynamic">
+            <mat-label>Search exercises</mat-label>
+            <app-icon matPrefix name="search" [size]="18" [strokeWidth]="2.2" class="search-prefix" />
+            <input
+              matInput
+              type="text"
+              placeholder="Name, muscle, or equipment"
+              [value]="pickerQuery()"
+              (input)="onPickerQueryInput($any($event.target).value)"
+              aria-label="Search exercise catalog"
+            />
+            @if (pickerQuery()) {
+              <button mat-icon-button matSuffix type="button" (click)="onPickerQueryInput('')" aria-label="Clear search">
+                <app-icon name="close" [size]="14" [strokeWidth]="2.4" />
+              </button>
+            }
+          </mat-form-field>
 
-                        <button type="button" class="icon-ctrl-btn" [disabled]="i === exercises().length - 1"
-                            (click)="moveExercise(i, 1)" title="Move down">
-                            <app-icon name="arrow-down" [size]="13" [strokeWidth]="2.4" />
-                        </button>
+          <div class="picker-body">
+            @if (pickerGroups().length === 0) {
+              <p class="picker-empty">No match found. Use "Add custom exercise" below.</p>
+            }
 
-                        <button type="button" class="icon-ctrl-btn danger" [disabled]="exercises().length <= 1"
-                            (click)="removeExercise(ex.uid)" title="Remove movement">
-                            <app-icon name="trash" [size]="14" />
-                        </button>
-                    </div>
+            @for (group of pickerGroups(); track group.group) {
+              <div class="picker-group">
+                <span class="picker-group-label">{{ group.group }}</span>
+                <div class="picker-items">
+                  @for (item of group.items; track item.id) {
+                    <button mat-stroked-button type="button" class="picker-item" (click)="chooseCatalogExercise(item)">
+                      <span class="picker-item-name">{{ item.name }}</span>
+                      <span class="picker-item-meta">
+                        {{ item.equipment }} · {{ item.defaultSets }}×{{ item.defaultReps }}
+                      </span>
+                    </button>
+                  }
                 </div>
-                }
-            </div>
+              </div>
+            }
+          </div>
+
+          <div class="picker-footer">
+            <button mat-button type="button" (click)="addCustomFromPicker()">
+              <app-icon name="plus" [size]="13" [strokeWidth]="2.6" />
+              <span>Add custom exercise</span>
+            </button>
+          </div>
         </div>
-    </section>
+      }
+
+      <!-- Exercise rows -->
+      @if (exercises().length === 0) {
+        <div class="empty-state">
+          <app-icon name="barbell" [size]="30" [strokeWidth]="1.8" />
+          <h3>No exercises yet</h3>
+          <p>Add your first movement to get started.</p>
+          <button mat-flat-button color="primary" type="button" (click)="openPicker()">Add exercise</button>
+        </div>
+      } @else {
+        <div class="exercise-list">
+          @for (ex of exercises(); track ex.uid; let i = $index) {
+            <article class="exercise-row" [attr.data-focus-uid]="ex.uid">
+              <div class="ex-head">
+                <span class="ex-order">{{ i + 1 }}</span>
+
+                <mat-form-field appearance="outline" class="ex-name-field" subscriptSizing="dynamic">
+                  <mat-label>Exercise</mat-label>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="e.g. Bench press"
+                    [value]="ex.name"
+                    (input)="updateExerciseName(ex.uid, $any($event.target).value)"
+                    aria-label="Exercise name"
+                  />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    (click)="openPickerForReplace(ex.uid)"
+                    aria-label="Pick exercise from catalog"
+                    title="Pick from catalog"
+                  >
+                    <app-icon name="search" [size]="16" [strokeWidth]="2.2" />
+                  </button>
+                </mat-form-field>
+
+                <div class="ex-tools">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="i === 0"
+                    (click)="moveExercise(i, -1)"
+                    aria-label="Move exercise up"
+                  >
+                    <app-icon name="arrow-up" [size]="15" [strokeWidth]="2.4" />
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="i === exercises().length - 1"
+                    (click)="moveExercise(i, 1)"
+                    aria-label="Move exercise down"
+                  >
+                    <app-icon name="arrow-down" [size]="15" [strokeWidth]="2.4" />
+                  </button>
+                  <button mat-icon-button type="button" class="danger" (click)="removeExercise(ex.uid)" aria-label="Remove exercise">
+                    <app-icon name="trash" [size]="15" [strokeWidth]="2.2" />
+                  </button>
+                </div>
+              </div>
+
+              <div class="ex-fields">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Sets</mat-label>
+                  <button mat-icon-button matPrefix type="button" (click)="adjustExerciseNumber(ex.uid, 'sets', -1)" aria-label="Decrease sets">
+                    &minus;
+                  </button>
+                  <input
+                    matInput
+                    type="number"
+                    min="1"
+                    max="20"
+                    [value]="ex.sets"
+                    (input)="updateExerciseNumber(ex.uid, 'sets', $any($event.target).value)"
+                    aria-label="Sets"
+                  />
+                  <button mat-icon-button matSuffix type="button" (click)="adjustExerciseNumber(ex.uid, 'sets', 1)" aria-label="Increase sets">
+                    <app-icon name="plus" [size]="12" [strokeWidth]="2.6" />
+                  </button>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Reps</mat-label>
+                  <button mat-icon-button matPrefix type="button" (click)="adjustExerciseNumber(ex.uid, 'reps', -1)" aria-label="Decrease reps">
+                    &minus;
+                  </button>
+                  <input
+                    matInput
+                    type="number"
+                    min="1"
+                    max="100"
+                    [value]="ex.reps"
+                    (input)="updateExerciseNumber(ex.uid, 'reps', $any($event.target).value)"
+                    aria-label="Reps"
+                  />
+                  <button mat-icon-button matSuffix type="button" (click)="adjustExerciseNumber(ex.uid, 'reps', 1)" aria-label="Increase reps">
+                    <app-icon name="plus" [size]="12" [strokeWidth]="2.6" />
+                  </button>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Weight (kg)</mat-label>
+                  <button mat-icon-button matPrefix type="button" (click)="adjustExerciseNumber(ex.uid, 'weight', -2.5)" aria-label="Decrease weight">
+                    &minus;
+                  </button>
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    step="2.5"
+                    [value]="ex.weight"
+                    (input)="updateExerciseNumber(ex.uid, 'weight', $any($event.target).value)"
+                    aria-label="Weight in kilograms"
+                  />
+                  <button mat-icon-button matSuffix type="button" (click)="adjustExerciseNumber(ex.uid, 'weight', 2.5)" aria-label="Increase weight">
+                    <app-icon name="plus" [size]="12" [strokeWidth]="2.6" />
+                  </button>
+                </mat-form-field>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <div class="exercises-footer">
+        <span class="muted footer-summary">
+          {{ exercises().length }} exercises · {{ totalSetsCount() }} sets · {{ projectedVolume() | number }} kg
+        </span>
+        <button mat-button type="button" (click)="openPicker()">
+          <app-icon name="plus" [size]="14" [strokeWidth]="2.6" />
+          <span>Add another exercise</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>
