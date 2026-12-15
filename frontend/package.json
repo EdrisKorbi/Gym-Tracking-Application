@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "typecheck": "tsrs --noEmit -p tsconfig.app.json"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
@@ -26,8 +29,11 @@
     "@angular/build": "^22.1.8",
     "@angular/cli": "^22.1.8",
     "@angular/compiler-cli": "^22.1.0",
+    "@cloudflare/oxlint-config": "^0.3.0",
     "jsdom": "^28.0.0",
+    "oxlint": "^1.98.0",
     "prettier": "^3.8.1",
+    "tsrs": "^7.1.0-rc.4",
     "typescript": "~6.0.2",
     "vitest": "^4.0.8"
   }
